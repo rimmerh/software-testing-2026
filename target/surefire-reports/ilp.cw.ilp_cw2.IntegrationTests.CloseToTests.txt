@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: ilp.cw.ilp_cw2.IntegrationTests.CloseToTests
+-------------------------------------------------------------------------------
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in ilp.cw.ilp_cw2.IntegrationTests.CloseToTests

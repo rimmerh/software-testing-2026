@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: ilp.cw.ilp_cw2.IntegrationTests.DynamicQueryTests
+-------------------------------------------------------------------------------
+Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.072 s -- in ilp.cw.ilp_cw2.IntegrationTests.DynamicQueryTests
