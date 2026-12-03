@@ -1,0 +1,197 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=windows-1252"> 
+  <title>Coverage Report > Line</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">ilp.cw.ilp_cw2</a>
+</div>
+
+<h1>Coverage Summary for Class: Line (ilp.cw.ilp_cw2)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">Line</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    75%
+  </span>
+  <span class="absValue">
+    (6/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    93.5%
+  </span>
+  <span class="absValue">
+    (29/31)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package ilp.cw.ilp_cw2;
+&nbsp;
+&nbsp;// Helper class for the ray casting method in Region.containsPosition()
+&nbsp;
+&nbsp;public class Line {
+&nbsp;    private Position position1;
+&nbsp;    private Position position2;
+&nbsp;
+&nbsp;    public Line(Position p1, Position p2)
+<b class="fc">&nbsp;    {</b>
+<b class="fc">&nbsp;        this.position1 = p1;</b>
+<b class="fc">&nbsp;        this.position2 = p2;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Getters and setters
+&nbsp;
+&nbsp;    public Position getPosition1() {
+<b class="fc">&nbsp;        return position1;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setPosition1(Position position1) {
+<b class="nc">&nbsp;        this.position1 = position1;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Position getPosition2() {
+<b class="fc">&nbsp;        return position2;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setPosition2(Position position2) {
+<b class="nc">&nbsp;        this.position2 = position2;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Methods for determining line intersection, orientation, and whether a point is on a segment were adapted from:
+&nbsp;    // https://www.geeksforgeeks.org/check-if-two-given-line-segments-intersect/
+&nbsp;
+&nbsp;    public boolean intersectsWithLine(Line line)
+&nbsp;    {
+<b class="fc">&nbsp;        double[] p1 = new double[]{this.position1.getLng().doubleValue(), this.position1.getLat().doubleValue()};</b>
+<b class="fc">&nbsp;        double[] p2 = new double[]{this.position2.getLng().doubleValue(), this.position2.getLat().doubleValue()};</b>
+<b class="fc">&nbsp;        double[] q1 = new double[]{line.position1.getLng().doubleValue(), line.position1.getLat().doubleValue()};</b>
+<b class="fc">&nbsp;        double[] q2 = new double[]{line.position2.getLng().doubleValue(), line.position2.getLat().doubleValue()};</b>
+&nbsp;
+<b class="fc">&nbsp;        int o1 = orientation(p1, p2, q1);</b>
+<b class="fc">&nbsp;        int o2 = orientation(p1, p2, q2);</b>
+<b class="fc">&nbsp;        int o3 = orientation(q1, q2, p1);</b>
+<b class="fc">&nbsp;        int o4 = orientation(q1, q2, p2);</b>
+&nbsp;
+&nbsp;        boolean intersects;
+&nbsp;
+&nbsp;        // First case is special:
+&nbsp;        // If the lines are collinear and overlapping, we do not count this as an intersection for ray casting
+&nbsp;
+<b class="fc">&nbsp;        if (o1 == 0 &amp;&amp; o2 == 0 &amp;&amp; pointOnSegment(q1, q2, p1) &amp;&amp; pointOnSegment(q1, q2, p2)) { intersects = false;}</b>
+&nbsp;
+&nbsp;        // General case
+<b class="fc">&nbsp;        else if (o1 != o2 &amp;&amp; o3 != o4) { intersects = true;}</b>
+&nbsp;
+&nbsp;        // Special point-on-line cases
+<b class="fc">&nbsp;        else if (o1 == 0 &amp;&amp; pointOnSegment(p1, p2, q1)) {intersects = true;}</b>
+<b class="fc">&nbsp;        else if (o2 == 0 &amp;&amp; pointOnSegment(p1, p2, q2)) {intersects = true;}</b>
+<b class="fc">&nbsp;        else if (o3 == 0 &amp;&amp; pointOnSegment(q1, q2, p1)) {intersects = true;}</b>
+<b class="fc">&nbsp;        else if (o4 == 0 &amp;&amp; pointOnSegment(q1, q2, p2)) {intersects = true;}</b>
+<b class="fc">&nbsp;        else {intersects = false;}</b>
+&nbsp;        
+<b class="fc">&nbsp;        return intersects;</b>
+&nbsp;    }
+&nbsp;    public int orientation(double[] a, double[] b, double[] c)
+&nbsp;    {
+<b class="fc">&nbsp;        double crossProduct = (b[1] - a[1]) * (c[0] - b[0]) - (b[0] - a[0]) * (c[1] - b[1]);</b>
+<b class="fc">&nbsp;        if (crossProduct == 0)</b>
+&nbsp;        {
+<b class="fc">&nbsp;            return 0;</b>
+&nbsp;            // Collinear
+&nbsp;        }
+<b class="fc">&nbsp;        else if (crossProduct &gt; 0)</b>
+&nbsp;        {
+<b class="fc">&nbsp;            return 1;</b>
+&nbsp;            // Clockwise
+&nbsp;        }
+&nbsp;        else
+&nbsp;        {
+<b class="fc">&nbsp;            return 2;</b>
+&nbsp;            // Anticlockwise
+&nbsp;        }
+&nbsp;    }
+&nbsp;    public boolean pointOnSegment(double[] a, double[] b, double[] c)
+&nbsp;    {
+&nbsp;        // Returns true if c lies on line segment &#39;ab&#39;
+&nbsp;
+<b class="fc">&nbsp;        return (c[0] &lt;= Math.max(a[0], b[0])) &amp;&amp; (c[1] &lt;= Math.max(a[1], b[1]))</b>
+<b class="fc">&nbsp;            &amp;&amp; (c[0] &gt;= Math.min(a[0], b[0])) &amp;&amp; (c[1] &gt;= Math.min(a[1], b[1]));</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-01 19:29</div>
+</div>
+</body>
+</html>

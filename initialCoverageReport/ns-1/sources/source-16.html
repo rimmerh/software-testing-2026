@@ -1,0 +1,188 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=windows-1252"> 
+  <title>Coverage Report > MedDispatchRec</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">ilp.cw.ilp_cw2</a>
+</div>
+
+<h1>Coverage Summary for Class: MedDispatchRec (ilp.cw.ilp_cw2)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">MedDispatchRec</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    53.3%
+  </span>
+  <span class="absValue">
+    (8/15)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    68.2%
+  </span>
+  <span class="absValue">
+    (15/22)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package ilp.cw.ilp_cw2;
+&nbsp;
+&nbsp;import java.math.BigDecimal;
+&nbsp;import java.time.LocalDate;
+&nbsp;import java.time.LocalTime;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;public class MedDispatchRec {
+&nbsp;    private String id;
+&nbsp;    private LocalDate date;
+&nbsp;    private LocalTime time;
+&nbsp;    private List&lt;Query&gt; queries;
+&nbsp;    private double capacity;
+&nbsp;    private double maxCost;
+&nbsp;    private Position deliveryPosition;
+&nbsp;
+&nbsp;    public MedDispatchRec(MedDispatchRecDTO medDispatchRecDTO)
+<b class="fc">&nbsp;    {</b>
+<b class="fc">&nbsp;        this.id = medDispatchRecDTO.getId();</b>
+<b class="fc">&nbsp;        this.date = medDispatchRecDTO.getDate();</b>
+<b class="fc">&nbsp;        this.time = medDispatchRecDTO.getTime();</b>
+<b class="fc">&nbsp;        this.queries = medDispatchRecDTO.getRequirements().getQueries();</b>
+<b class="fc">&nbsp;        this.capacity = medDispatchRecDTO.getRequirements().getCapacity();</b>
+<b class="fc">&nbsp;        this.maxCost = medDispatchRecDTO.getRequirements().getMaxCost();</b>
+&nbsp;
+<b class="fc">&nbsp;        this.deliveryPosition = new Position(BigDecimal.valueOf(medDispatchRecDTO.getDelivery().getLng()), BigDecimal.valueOf(medDispatchRecDTO.getDelivery().getLat()));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public double getCapacity() {
+<b class="fc">&nbsp;        return capacity;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setCapacity(double capacity) {
+<b class="nc">&nbsp;        this.capacity = capacity;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public String getId() {
+<b class="fc">&nbsp;        return id;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setId(String id) {
+<b class="nc">&nbsp;        this.id = id;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public LocalDate getDate() {
+<b class="fc">&nbsp;        return date;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setDate(LocalDate date) {
+<b class="nc">&nbsp;        this.date = date;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public LocalTime getTime() {
+<b class="fc">&nbsp;        return time;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setTime(LocalTime time) {
+<b class="nc">&nbsp;        this.time = time;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;Query&gt; getQueries() {
+<b class="fc">&nbsp;        return queries;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setQueries(List&lt;Query&gt; queries) {
+<b class="nc">&nbsp;        this.queries = queries;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public double getMaxCost() {
+<b class="fc">&nbsp;        return maxCost;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setMaxCost(double maxCost) {
+<b class="nc">&nbsp;        this.maxCost = maxCost;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Position getDeliveryPosition() {
+<b class="fc">&nbsp;        return deliveryPosition;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setDeliveryPosition(Position deliveryPosition) {
+<b class="nc">&nbsp;        this.deliveryPosition = deliveryPosition;</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-01 19:29</div>
+</div>
+</body>
+</html>

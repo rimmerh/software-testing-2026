@@ -1,0 +1,188 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=windows-1252"> 
+  <title>Coverage Report > Mapper</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">ilp.cw.ilp_cw2</a>
+</div>
+
+<h1>Coverage Summary for Class: Mapper (ilp.cw.ilp_cw2)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">Mapper</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    80%
+  </span>
+  <span class="absValue">
+    (8/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    68.8%
+  </span>
+  <span class="absValue">
+    (22/32)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package ilp.cw.ilp_cw2;
+&nbsp;
+&nbsp;import java.math.BigDecimal;
+&nbsp;
+<b class="fc">&nbsp;public class Mapper {</b>
+&nbsp;
+<b class="fc">&nbsp;    private final BigDecimal distance = BigDecimal.valueOf(0.00015);</b>
+<b class="fc">&nbsp;    private final BigDecimal threshold = BigDecimal.valueOf(0.00015);</b>
+&nbsp;
+&nbsp;    public Position mapNextPosition(NextPositionDTO nextPositionDTO)
+&nbsp;    {
+<b class="fc">&nbsp;        return nextPositionDTO.getStart().nextPosition(nextPositionDTO.getAngle(), this.distance);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public BigDecimal mapDistanceTo(DistanceToDTO distanceToDTO)
+&nbsp;    {
+<b class="fc">&nbsp;        return distanceToDTO.getPosition1().distanceTo(distanceToDTO.getPosition2());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Boolean mapIsCloseTo(DistanceToDTO distanceToDTO)
+&nbsp;    {
+<b class="nc">&nbsp;        return distanceToDTO.getPosition1().distanceTo(distanceToDTO.getPosition2()).compareTo(this.threshold) &lt;= 0;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public int mapIsInRegion(InRegionDTO inRegionDTO)
+&nbsp;    {
+<b class="fc">&nbsp;        if (!inRegionDTO.getRegion().isRegionComplete())</b>
+&nbsp;        {
+&nbsp;            // Region incomplete, will cause the controller to throw a 400 error
+<b class="nc">&nbsp;            return -1;</b>
+&nbsp;        }
+<b class="fc">&nbsp;        else if (inRegionDTO.getRegion().containsPosition(inRegionDTO.getPosition()))</b>
+&nbsp;        {
+&nbsp;            // Inside region
+<b class="fc">&nbsp;            return 1;</b>
+&nbsp;        }
+&nbsp;        else
+&nbsp;        {
+&nbsp;            // Outside region
+<b class="fc">&nbsp;            return 0;</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    public Drone mapDroneDTOToDrone(DroneDTO droneDTO)
+&nbsp;    {
+<b class="fc">&nbsp;        return new Drone(</b>
+<b class="fc">&nbsp;                droneDTO.getName(),</b>
+<b class="fc">&nbsp;                droneDTO.getId(),</b>
+<b class="fc">&nbsp;                droneDTO.getCapability().getCooling(),</b>
+<b class="fc">&nbsp;                droneDTO.getCapability().getHeating(),</b>
+<b class="fc">&nbsp;                droneDTO.getCapability().getCapacity(),</b>
+<b class="fc">&nbsp;                droneDTO.getCapability().getMaxMoves(),</b>
+<b class="fc">&nbsp;                droneDTO.getCapability().getCostPerMove(),</b>
+<b class="fc">&nbsp;                droneDTO.getCapability().getCostInitial(),</b>
+<b class="fc">&nbsp;                droneDTO.getCapability().getCostFinal()</b>
+&nbsp;        );
+&nbsp;    }
+&nbsp;    public DroneDTO mapDroneToDroneDTO(Drone drone)
+&nbsp;    {
+<b class="nc">&nbsp;        return new DroneDTO(drone.getName(), drone.getId(), new CapabilityList(</b>
+<b class="nc">&nbsp;                drone.getCooling(),</b>
+<b class="nc">&nbsp;                drone.getHeating(),</b>
+<b class="nc">&nbsp;                drone.getCapacity(),</b>
+<b class="nc">&nbsp;                drone.getMaxMoves(),</b>
+<b class="nc">&nbsp;                drone.getCostPerMove(),</b>
+<b class="nc">&nbsp;                drone.getCostInitial(),</b>
+<b class="nc">&nbsp;                drone.getCostFinal()</b>
+&nbsp;        ));
+&nbsp;    }
+&nbsp;    public MedDispatchRec mapMedDispatchRecDTOToMedDispatchRec(MedDispatchRecDTO medDispatchRecDTO)
+&nbsp;    {
+<b class="fc">&nbsp;        return new MedDispatchRec(medDispatchRecDTO);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public ServicePoint servicePointDTOToServicePoint(ServicePointDTO servicePointDTO)
+&nbsp;    {
+<b class="fc">&nbsp;        return new ServicePoint(servicePointDTO.getName(), servicePointDTO.getId(), new Position(servicePointDTO.getLocation().getLng(), servicePointDTO.getLocation().getLat()));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Region restrictedAreaDTOToRegion(RestrictedAreaDTO restrictedAreaDTO)
+&nbsp;    {
+<b class="fc">&nbsp;        return new Region(restrictedAreaDTO);</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-01 19:29</div>
+</div>
+</body>
+</html>

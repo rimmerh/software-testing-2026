@@ -1,0 +1,224 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=windows-1252"> 
+  <title>Coverage Report > Drone</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">ilp.cw.ilp_cw2</a>
+</div>
+
+<h1>Coverage Summary for Class: Drone (ilp.cw.ilp_cw2)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">Drone</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    52.2%
+  </span>
+  <span class="absValue">
+    (12/23)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    68.6%
+  </span>
+  <span class="absValue">
+    (24/35)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package ilp.cw.ilp_cw2;
+&nbsp;
+&nbsp;import java.math.BigDecimal;
+&nbsp;import java.math.RoundingMode;
+&nbsp;import java.util.Arrays;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;public class Drone {
+&nbsp;    private String name;
+&nbsp;    private String id;
+&nbsp;    private Boolean cooling;
+&nbsp;    private Boolean heating;
+&nbsp;    private Double capacity;
+&nbsp;    private int maxMoves;
+&nbsp;    private Double costPerMove;
+&nbsp;    private Double costInitial;
+&nbsp;    private Double costFinal;
+&nbsp;
+&nbsp;    // Default constructor - needed for Jackson deserialiser
+<b class="nc">&nbsp;    public Drone() {}</b>
+<b class="fc">&nbsp;    public Drone(String name, String id, Boolean cooling, Boolean heating, Double capacity, int maxMoves, Double costPerMove, Double costInitial, Double costFinal) {</b>
+<b class="fc">&nbsp;        this.name = name;</b>
+<b class="fc">&nbsp;        this.id = id;</b>
+<b class="fc">&nbsp;        this.cooling = cooling;</b>
+<b class="fc">&nbsp;        this.heating = heating;</b>
+<b class="fc">&nbsp;        this.capacity = capacity;</b>
+<b class="fc">&nbsp;        this.maxMoves = maxMoves;</b>
+<b class="fc">&nbsp;        this.costPerMove = costPerMove;</b>
+<b class="fc">&nbsp;        this.costInitial = costInitial;</b>
+<b class="fc">&nbsp;        this.costFinal = costFinal;</b>
+&nbsp;    }
+&nbsp;    public BigDecimal costToTarget(Position start, Position end)
+&nbsp;    {
+<b class="fc">&nbsp;        BigDecimal distance = start.distanceTo(end);</b>
+<b class="fc">&nbsp;        return distance.divide(BigDecimal.valueOf(0.00015), RoundingMode.HALF_UP).multiply(BigDecimal.valueOf(costPerMove));</b>
+&nbsp;    }
+&nbsp;    public int stepsToTargetAndBack(Position start, Position target, Position end)
+&nbsp;    {
+<b class="fc">&nbsp;        BigDecimal distance = start.distanceTo(target).add(target.distanceTo(end));</b>
+<b class="fc">&nbsp;        return distance.divide(BigDecimal.valueOf(0.00015), RoundingMode.DOWN).intValue();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Takes the average distance between a drone&#39;s service point and all delivery points, then converts it into cost
+&nbsp;    // Used to pick the &quot;best&quot; drone to use for task 5
+&nbsp;    public BigDecimal getAverageScore(Position servicePoint, MedDispatchRec[] medDispatchRecs)
+&nbsp;    {
+<b class="fc">&nbsp;        BigDecimal distanceScore = Arrays.stream(medDispatchRecs).map(mdr -&gt; this.costToTarget(servicePoint, mdr.getDeliveryPosition())).reduce(BigDecimal.ZERO, BigDecimal::add);</b>
+<b class="fc">&nbsp;        return distanceScore.add(BigDecimal.valueOf(costInitial)).add(BigDecimal.valueOf(costFinal));</b>
+&nbsp;    }
+&nbsp;    public String getName() {
+<b class="nc">&nbsp;        return name;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setName(String name) {
+<b class="nc">&nbsp;        this.name = name;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public String getId() {
+<b class="fc">&nbsp;        return id;</b>
+&nbsp;    }
+&nbsp;    public void setId(String id) {
+<b class="nc">&nbsp;        this.id = id;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Boolean getCooling() {
+<b class="fc">&nbsp;        return cooling;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setCooling(Boolean cooling) {
+<b class="nc">&nbsp;        this.cooling = cooling;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Boolean getHeating() {
+<b class="fc">&nbsp;        return heating;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setHeating(Boolean heating) {
+<b class="nc">&nbsp;        this.heating = heating;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Double getCapacity() {
+<b class="fc">&nbsp;        return capacity;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setCapacity(Double capacity) {
+<b class="nc">&nbsp;        this.capacity = capacity;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public int getMaxMoves() {
+<b class="fc">&nbsp;        return maxMoves;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setMaxMoves(int maxMoves) {
+<b class="nc">&nbsp;        this.maxMoves = maxMoves;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Double getCostPerMove() {
+<b class="fc">&nbsp;        return costPerMove;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setCostPerMove(Double costPerMove) {
+<b class="nc">&nbsp;        this.costPerMove = costPerMove;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Double getCostInitial() {
+<b class="fc">&nbsp;        return costInitial;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setCostInitial(Double costInitial) {
+<b class="nc">&nbsp;        this.costInitial = costInitial;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Double getCostFinal() {
+<b class="fc">&nbsp;        return costFinal;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setCostFinal(Double costFinal) {
+<b class="nc">&nbsp;        this.costFinal = costFinal;</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-01 19:29</div>
+</div>
+</body>
+</html>

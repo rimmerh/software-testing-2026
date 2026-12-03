@@ -1,0 +1,541 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=windows-1252"> 
+  <title>Coverage Report > DroneManager</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">ilp.cw.ilp_cw2</a>
+</div>
+
+<h1>Coverage Summary for Class: DroneManager (ilp.cw.ilp_cw2)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">DroneManager</td>
+<td class="coverageStat">
+  <span class="percent">
+    75%
+  </span>
+  <span class="absValue">
+    (18/24)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    81.7%
+  </span>
+  <span class="absValue">
+    (125/153)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">DroneManager$1</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+  </tr>
+  <tr>
+    <td class="name">DroneManager$2</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+  </tr>
+  <tr>
+    <td class="name">DroneManager$3</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+  </tr>
+  <tr>
+    <td class="name">DroneManager$4</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    78.6%
+  </span>
+  <span class="absValue">
+    (22/28)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    82.2%
+  </span>
+  <span class="absValue">
+    (129/157)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package ilp.cw.ilp_cw2;
+&nbsp;
+&nbsp;import com.fasterxml.jackson.core.type.TypeReference;
+&nbsp;import com.fasterxml.jackson.databind.ObjectMapper;
+&nbsp;import org.springframework.web.reactive.function.client.WebClient;
+&nbsp;import reactor.core.publisher.Mono;
+&nbsp;
+&nbsp;import java.io.IOException;
+&nbsp;import java.math.BigDecimal;
+&nbsp;import java.math.RoundingMode;
+&nbsp;import java.nio.file.Path;
+&nbsp;import java.nio.file.Paths;
+&nbsp;import java.util.*;
+&nbsp;import java.util.function.Predicate;
+&nbsp;import java.util.stream.Collectors;
+&nbsp;import java.util.stream.Stream;
+&nbsp;
+&nbsp;import static java.util.Arrays.stream;
+&nbsp;
+&nbsp;public class DroneManager {
+&nbsp;
+&nbsp;    private List&lt;Drone&gt; drones;
+&nbsp;    private List&lt;ServicePoint&gt; servicePoints;
+&nbsp;    private ServicePointDrones[] servicePointDrones;
+&nbsp;    private List&lt;Region&gt; restrictedAreas;
+<b class="fc">&nbsp;    public DroneManager(Mapper externalMapper, Boolean testing) throws IOException {</b>
+<b class="fc">&nbsp;        ObjectMapper mapper = new ObjectMapper();</b>
+&nbsp;
+<b class="fc">&nbsp;        if (testing)</b>
+&nbsp;        {
+&nbsp;            // Pulls data from local test files
+<b class="fc">&nbsp;            drones = mapper.readValue(Paths.get(&quot;src/main/java/ilp/cw/ilp_cw2/testJson/drones.json&quot;).toFile(), new TypeReference&lt;List&lt;DroneDTO&gt;&gt;() {})</b>
+<b class="fc">&nbsp;                    .stream().map(externalMapper::mapDroneDTOToDrone).toList();</b>
+<b class="fc">&nbsp;            servicePoints = mapper.readValue(Paths.get(&quot;src/main/java/ilp/cw/ilp_cw2/testJson/servicePoints.json&quot;).toFile(), new TypeReference&lt;List&lt;ServicePointDTO&gt;&gt;() {})</b>
+<b class="fc">&nbsp;                    .stream().map(externalMapper::servicePointDTOToServicePoint).toList();</b>
+<b class="fc">&nbsp;            servicePointDrones = mapper.readValue(Paths.get(&quot;src/main/java/ilp/cw/ilp_cw2/testJson/servicePointDrones.json&quot;).toFile(), new TypeReference&lt;List&lt;ServicePointDrones&gt;&gt;() {})</b>
+<b class="fc">&nbsp;                    .toArray(ServicePointDrones[]::new);</b>
+<b class="fc">&nbsp;            restrictedAreas = mapper.readValue(Paths.get(&quot;src/main/java/ilp/cw/ilp_cw2/testJson/restrictedAreas.json&quot;).toFile(), new TypeReference&lt;List&lt;RestrictedAreaDTO&gt;&gt;() {})</b>
+<b class="fc">&nbsp;                    .stream().map(externalMapper::restrictedAreaDTOToRegion).toList();</b>
+&nbsp;        }
+&nbsp;        else
+&nbsp;        {
+&nbsp;            // Pulls data from pre-configured endpoint
+<b class="fc">&nbsp;            EndpointConfig endpointConfig = new EndpointConfig();</b>
+&nbsp;
+<b class="fc">&nbsp;            Path check = Paths.get(&quot;&quot;).resolve(&quot;testJson&quot;).resolve(&quot;drones.json&quot;);</b>
+&nbsp;
+<b class="fc">&nbsp;            drones = endpointConfig.retrieveFromEndpoint(DroneDTO.class, &quot;/drones&quot;)</b>
+<b class="nc">&nbsp;                    .stream()</b>
+<b class="nc">&nbsp;                    .map(externalMapper::mapDroneDTOToDrone)</b>
+<b class="nc">&nbsp;                    .toList();</b>
+&nbsp;
+<b class="nc">&nbsp;            servicePoints = endpointConfig.retrieveFromEndpoint(ServicePointDTO.class, &quot;/service-points&quot;)</b>
+<b class="nc">&nbsp;                    .stream()</b>
+<b class="nc">&nbsp;                    .map(externalMapper::servicePointDTOToServicePoint)</b>
+<b class="nc">&nbsp;                    .toList();</b>
+&nbsp;
+<b class="nc">&nbsp;            servicePointDrones = endpointConfig.retrieveFromEndpoint(ServicePointDrones.class, &quot;/drones-for-service-points&quot;)</b>
+<b class="nc">&nbsp;                    .toArray(ServicePointDrones[]::new);</b>
+&nbsp;
+<b class="nc">&nbsp;            restrictedAreas = endpointConfig.retrieveFromEndpoint(RestrictedAreaDTO.class, &quot;restricted-areas&quot;)</b>
+<b class="nc">&nbsp;                    .stream()</b>
+<b class="nc">&nbsp;                    .map(externalMapper::restrictedAreaDTOToRegion)</b>
+<b class="nc">&nbsp;                    .toList();</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    public DeliveryPathDTO calcDeliveryPath(MedDispatchRec[] medDispatchRecs) {
+&nbsp;        // Filter any drones which can&#39;t make all deliveries
+&nbsp;        // Note: Does not require that drones complete all deliveries in one trip,
+&nbsp;        // there may be cases where they have to return to the service point midway through
+<b class="fc">&nbsp;        List&lt;Drone&gt; availableDrones = makeDroneAvailabilityQuery(medDispatchRecs);</b>
+<b class="fc">&nbsp;        if (availableDrones.isEmpty()) {</b>
+&nbsp;            // Return empty dronePath if no drones are available
+<b class="nc">&nbsp;            return new DeliveryPathDTO(0, 0, new DronePath[0]);</b>
+&nbsp;        } else {
+&nbsp;
+&nbsp;            // Allocate a drone to each assignment based on distance, cost, and capacity
+<b class="fc">&nbsp;            List&lt;DroneAssignment&gt; droneAssignments = allocateDrones(availableDrones, medDispatchRecs);</b>
+<b class="fc">&nbsp;            int totalMoves = 0;</b>
+<b class="fc">&nbsp;            double totalCost = 0;</b>
+&nbsp;
+&nbsp;            // Executes deliveries, incrementing totalCost and totalMoves
+<b class="fc">&nbsp;            List&lt;DronePath&gt; dronePaths = new ArrayList&lt;&gt;();</b>
+<b class="fc">&nbsp;            for (DroneAssignment da : droneAssignments.stream().filter(d -&gt; !d.getAssignments().isEmpty()).toList()) {</b>
+<b class="fc">&nbsp;                DronePath dronePath = new DronePath(da.getDrone().getId(), makeDelivery(da.getDrone(), da.getAssignments().toArray(MedDispatchRec[]::new)));</b>
+<b class="fc">&nbsp;                dronePaths.add(dronePath);</b>
+&nbsp;
+<b class="fc">&nbsp;                int moves = stream(dronePath.getDeliveries()).map(dfp -&gt; dfp.getFlightPath().length).reduce(0, Integer::sum);</b>
+<b class="fc">&nbsp;                totalMoves += moves;</b>
+<b class="fc">&nbsp;                totalCost += moves * da.getDrone().getCostPerMove() + da.getDrone().getCostInitial() + da.getDrone().getCostFinal();</b>
+<b class="fc">&nbsp;            }</b>
+&nbsp;
+<b class="fc">&nbsp;            return new DeliveryPathDTO(totalCost, totalMoves, dronePaths.toArray(DronePath[]::new));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;    private List&lt;DroneAssignment&gt; allocateDrones(List&lt;Drone&gt; availableDrones, MedDispatchRec[] medDispatchRecs)
+&nbsp;    {
+&nbsp;        // For each dispatch, take each drone and calculate it&#39;s expected cost-to-dispatch
+&nbsp;        // Take the &quot;closest&quot; drone with space remaining in its capacity, and which can make the dispatch safely, and assign it to that dispatch
+&nbsp;
+&nbsp;        // If there aren&#39;t drones available, then we need to recall some of them, but we want to leave this until the end if we can
+&nbsp;        // So, if we have a stack of MDRs, and we can&#39;t fill one, then we just sort it to the back of the list
+&nbsp;
+<b class="fc">&nbsp;        List&lt;DroneAssignment&gt; droneAssignments = availableDrones.stream().map(d -&gt; new DroneAssignment(d, getServicePointForDrone(d))).toList();</b>
+&nbsp;
+&nbsp;        // This can sort MDRs by the number of drones in the air that can fulfill it
+<b class="fc">&nbsp;        Comparator&lt;MedDispatchRec&gt; mdrComparator = Comparator.comparing(</b>
+<b class="fc">&nbsp;                mdr -&gt; droneAssignments.stream().filter(da -&gt; da.canHandleAssignment(mdr)).toList().size());</b>
+&nbsp;
+<b class="fc">&nbsp;        for (MedDispatchRec medDispatchRec : medDispatchRecs) {</b>
+&nbsp;            // Puts most &quot;available&quot; MDRs at the front
+&nbsp;            // Means that we only need to do a recall if none of the drones can fulfill any of the MDRs
+&nbsp;            // It also means that full recalls are justified, since if the drones can&#39;t fill out anything else, they might as well come back
+<b class="fc">&nbsp;            Arrays.sort(medDispatchRecs, mdrComparator.reversed());</b>
+&nbsp;
+&nbsp;            // Used to rank the drones by &quot;closeness&quot; (factoring in cost) to the delivery point
+<b class="fc">&nbsp;            Comparator&lt;DroneAssignment&gt; droneAssignmentComparator = Comparator.comparing(</b>
+<b class="fc">&nbsp;                    d -&gt; d.getCostTo(medDispatchRec));</b>
+&nbsp;
+&nbsp;            // Sorts available drones by closeness
+<b class="fc">&nbsp;            List&lt;DroneAssignment&gt; availableDAs = droneAssignments.stream().filter(da -&gt; da.canHandleAssignment(medDispatchRec))</b>
+<b class="fc">&nbsp;                    .sorted(droneAssignmentComparator)</b>
+<b class="fc">&nbsp;                    .toList();</b>
+&nbsp;
+&nbsp;            // If no drones are available, assume they&#39;re all either full or about to run out of moves
+&nbsp;            // In this case, we recall all drones, and continue from that point
+<b class="fc">&nbsp;            if (availableDAs.isEmpty()) {</b>
+<b class="fc">&nbsp;                for (DroneAssignment da : droneAssignments) {</b>
+<b class="fc">&nbsp;                    da.recallDrone();</b>
+<b class="fc">&nbsp;                }</b>
+&nbsp;            } else {
+&nbsp;                // Otherwise, add the best-suited drone to the assignment
+<b class="fc">&nbsp;                availableDAs.getFirst().addAssignment(medDispatchRec);</b>
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        return droneAssignments;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Position[] calcSingleDroneDeliveryPathForGeoJson(MedDispatchRec[] medDispatchRecs)
+&nbsp;    {
+&nbsp;        // Less complicated, since the spec guarantees that one drone can complete all deliveries in one flight
+<b class="fc">&nbsp;        List&lt;Drone&gt; availableDrones = new ArrayList&lt;&gt;(makeDroneAvailabilityQuery(medDispatchRecs));</b>
+&nbsp;
+&nbsp;        // Returns an empty coordinate structure if no drones are available (just in case)
+<b class="fc">&nbsp;        if (availableDrones.isEmpty()) { return new Position[0]; }</b>
+&nbsp;        else {
+&nbsp;            // Sorts drones roughly by their average closeness across all delivery points
+<b class="fc">&nbsp;            Comparator&lt;Drone&gt; droneScoreComparator = Comparator.comparing(</b>
+<b class="fc">&nbsp;                    d -&gt; d.getAverageScore(getServicePointForDrone(d), medDispatchRecs));</b>
+&nbsp;
+<b class="fc">&nbsp;            availableDrones.sort(droneScoreComparator);</b>
+&nbsp;
+&nbsp;            // Makes dispatch using whichever drone should (in theory) have the lowest cost
+&nbsp;            // Just works off heuristic distance, doesn&#39;t account for the drone&#39;s actual path
+<b class="fc">&nbsp;            return stream(makeDelivery(availableDrones.getFirst(), medDispatchRecs)).map(DeliveryFlightPath::getFlightPath)</b>
+<b class="fc">&nbsp;                    .flatMap(Arrays::stream)</b>
+<b class="fc">&nbsp;                    .toArray(Position[]::new);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;    private List&lt;Position&gt; prepareFlightPath(Drone drone, MedDispatchRec[] medDispatchRecs)
+&nbsp;    {
+&nbsp;        // Converts a drone&#39;s service point and a list of deliveries into a list of positions
+&nbsp;        // The drone pathfinds from each position to the next in sequence
+<b class="fc">&nbsp;        List&lt;Position&gt; deliveryPoints = new ArrayList&lt;&gt;(stream(medDispatchRecs).map(MedDispatchRec::getDeliveryPosition).toList());</b>
+<b class="fc">&nbsp;        List&lt;Position&gt; flightPath = new ArrayList&lt;&gt;();</b>
+&nbsp;
+&nbsp;        // Adds the drone&#39;s service point as a starting point
+<b class="fc">&nbsp;        flightPath.addFirst(getServicePointForDrone(drone));</b>
+<b class="fc">&nbsp;        int totalSteps = 0;</b>
+<b class="fc">&nbsp;        for (Position next: deliveryPoints)</b>
+&nbsp;        {
+&nbsp;            // Brings in the previous stop so that it can check the distance between it and the next stop
+<b class="fc">&nbsp;            Position current = flightPath.getLast();</b>
+<b class="fc">&nbsp;            int remainingSteps = drone.getMaxMoves() - totalSteps - (current.distanceTo(next).add(next.distanceTo(getServicePointForDrone(drone))).divide(BigDecimal.valueOf(0.00015), RoundingMode.DOWN)).intValue();</b>
+<b class="fc">&nbsp;            if (remainingSteps &lt; 0)</b>
+&nbsp;            {
+&nbsp;                // If the trip cannot be made without exceeding the drone&#39;s maxMoves, a stop at the service point is scheduled
+<b class="nc">&nbsp;                flightPath.add(getServicePointForDrone(drone));</b>
+<b class="nc">&nbsp;                flightPath.add(next);</b>
+<b class="nc">&nbsp;                totalSteps = 0;</b>
+&nbsp;            }
+&nbsp;            else {
+&nbsp;                // Otherwise, the drone is free to move to its next delivery point
+<b class="fc">&nbsp;                flightPath.add(next);</b>
+<b class="fc">&nbsp;                totalSteps += current.distanceTo(next).divide(BigDecimal.valueOf(0.00015), RoundingMode.DOWN).intValue();</b>
+&nbsp;            }
+<b class="fc">&nbsp;        }</b>
+<b class="fc">&nbsp;        flightPath.add(getServicePointForDrone(drone));</b>
+<b class="fc">&nbsp;        return flightPath;</b>
+&nbsp;    }
+&nbsp;    private DeliveryFlightPath[] makeDelivery(Drone drone, MedDispatchRec[] medDispatchRecs)
+&nbsp;    {
+<b class="fc">&nbsp;        List&lt;Position&gt; flightPath = prepareFlightPath(drone, medDispatchRecs);</b>
+<b class="fc">&nbsp;        List&lt;DeliveryFlightPath&gt; flightPaths = new ArrayList&lt;&gt;();</b>
+&nbsp;
+&nbsp;        // Custom logic with the medical dispatch records is needed so that returning flights have the same dispatch ID
+&nbsp;        // as the flights to that original delivery position
+<b class="fc">&nbsp;        int mdrCount = 0;</b>
+<b class="fc">&nbsp;        for (int fpCount = 0; fpCount &lt; flightPath.size() - 1; fpCount++) {</b>
+<b class="fc">&nbsp;            if (fpCount == flightPath.size() - 2)</b>
+&nbsp;            {
+&nbsp;                // Final flight
+&nbsp;                // Routes back to the service point without immediately scheduling another flight
+<b class="fc">&nbsp;                DeliveryFlightPath newPath = calculatePathToDeliveryPoint(flightPath.get(fpCount), flightPath.get(fpCount + 1), drone, medDispatchRecs[mdrCount - 1]);</b>
+<b class="fc">&nbsp;                flightPaths.add(newPath);</b>
+<b class="fc">&nbsp;            }</b>
+<b class="fc">&nbsp;            else if (flightPath.get(fpCount + 1).matches(getServicePointForDrone(drone)))</b>
+&nbsp;            {
+&nbsp;                // Return to base followed by next delivery
+&nbsp;                // Increments the flightpath again since two stops are made
+&nbsp;                // This setup is needed to keep the medical dispatch IDs consistent
+<b class="nc">&nbsp;                DeliveryFlightPath legOne = calculatePathToDeliveryPoint(flightPath.get(fpCount), flightPath.get(fpCount + 1), drone, medDispatchRecs[mdrCount - 1]);</b>
+<b class="nc">&nbsp;                DeliveryFlightPath legTwo = calculatePathToDeliveryPoint(flightPath.get(fpCount + 1), flightPath.get(fpCount + 2), drone, medDispatchRecs[mdrCount]);</b>
+<b class="nc">&nbsp;                flightPaths.add(new DeliveryFlightPath(legOne.getDeliveryID(), Stream.concat(stream(legOne.getFlightPath()), stream(legTwo.getFlightPath())).toArray(Position[]::new)));</b>
+<b class="nc">&nbsp;                fpCount++;</b>
+<b class="nc">&nbsp;            }</b>
+&nbsp;            else
+&nbsp;            {
+&nbsp;                // Standard delivery
+<b class="fc">&nbsp;                DeliveryFlightPath newPath = calculatePathToDeliveryPoint(flightPath.get(fpCount), flightPath.get(fpCount + 1), drone, medDispatchRecs[mdrCount]);</b>
+&nbsp;                // .hover() repeats the last location in the flightpath
+<b class="fc">&nbsp;                newPath.hover();</b>
+<b class="fc">&nbsp;                flightPaths.add(newPath);</b>
+<b class="fc">&nbsp;                mdrCount++;</b>
+&nbsp;            }
+&nbsp;        }
+<b class="fc">&nbsp;        return flightPaths.toArray(DeliveryFlightPath[]::new);</b>
+&nbsp;    }
+&nbsp;    private DeliveryFlightPath calculatePathToDeliveryPoint(Position start, Position end, Drone drone, MedDispatchRec medDispatchRec)
+&nbsp;    {
+<b class="fc">&nbsp;        List&lt;Position&gt; flightPath = new ArrayList&lt;&gt;();</b>
+<b class="fc">&nbsp;        Position current = start;</b>
+<b class="fc">&nbsp;        flightPath.add(start);</b>
+&nbsp;
+&nbsp;        // Continuously calls for the next step in the A* sequence while it&#39;s current position is not &quot;close&quot; to the destination
+<b class="fc">&nbsp;        while (current.distanceTo(end).compareTo(BigDecimal.valueOf(0.00015)) &gt; 0)</b>
+&nbsp;        {
+<b class="fc">&nbsp;            current = aStarGetNextStep(start, current, end, drone, flightPath);</b>
+<b class="fc">&nbsp;            flightPath.add(current);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Adds the exact destination to the flight path, as the drone can ordinarily move in fixed steps, and needs to be
+&nbsp;        // lined up exactly for the flightpath to be considered valid
+<b class="fc">&nbsp;        flightPath.add(end);</b>
+<b class="fc">&nbsp;        return new DeliveryFlightPath(medDispatchRec.getId(), flightPath.toArray(Position[]::new));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private Position aStarGetNextStep(Position origin, Position current, Position destination, Drone drone, List&lt;Position&gt; flightPath)
+&nbsp;    {
+<b class="fc">&nbsp;        List&lt;Double&gt; compassAngles = Arrays.asList(0.0, 22.5, 45.0, 67.5, 90.0, 112.5, 135.0, 157.5, 180.0, 202.5, 225.0, 247.5, 270.0, 292.5, 315.0, 337.5);</b>
+&nbsp;
+&nbsp;        // Takes the compass angles above, and maps each one to the position that the drone would be in if it took a step in that direction
+&nbsp;        // Then, filters these positions to exclude ones which would be &quot;close&quot; to any on the existing flightpath
+&nbsp;        // This makes sure that the drone can&#39;t get stuck in loops
+<b class="fc">&nbsp;        List&lt;Position&gt; positions = compassAngles.stream()</b>
+<b class="fc">&nbsp;                .map(ca -&gt; current.nextPosition(ca, BigDecimal.valueOf(0.00015)))</b>
+<b class="fc">&nbsp;                .filter(p -&gt; flightPath.stream().noneMatch(fp -&gt; fp.distanceTo(p).compareTo(BigDecimal.valueOf(0.00015)) &lt; 0))</b>
+<b class="fc">&nbsp;                .toList();</b>
+&nbsp;
+&nbsp;        // Once the positions are ready, they&#39;re mapped onto HeuristicEvaluation objects
+&nbsp;        // These store the heuristic score (Euclidean distance to destination)
+&nbsp;        // and a field for checking whether the position falls within a restricted zone
+&nbsp;        // Finally, the objects are ranked by closeness to the destination, and the position associated with the winner is chosen
+<b class="fc">&nbsp;        List&lt;HeuristicEvaluation&gt; evals = positions.stream()</b>
+<b class="fc">&nbsp;                .map(p -&gt; aStarEvaluateNextStep(p, origin, destination, drone))</b>
+<b class="fc">&nbsp;                .filter(HeuristicEvaluation::getAllowed)</b>
+<b class="fc">&nbsp;                .sorted(Comparator.comparing(HeuristicEvaluation::getScore))</b>
+<b class="fc">&nbsp;                .toList();</b>
+&nbsp;
+<b class="fc">&nbsp;        return evals.getFirst().getPosition();</b>
+&nbsp;    }
+&nbsp;    private HeuristicEvaluation aStarEvaluateNextStep(Position position, Position origin, Position destination, Drone drone)
+&nbsp;    {
+&nbsp;        // Calculates heuristic distance, and determines whether the move is &quot;legal&quot;
+<b class="fc">&nbsp;        double distanceToDestination = position.distanceTo(destination).doubleValue();</b>
+<b class="fc">&nbsp;        boolean isMoveAllowed = restrictedAreas.stream().noneMatch(r -&gt; r.containsPosition(position));</b>
+&nbsp;
+<b class="fc">&nbsp;        return new HeuristicEvaluation(distanceToDestination, isMoveAllowed, position);</b>
+&nbsp;    }
+&nbsp;    public List&lt;Drone&gt; makeDroneAvailabilityQuery(MedDispatchRec[] medDispatchRecs)
+&nbsp;    {
+&nbsp;        // Availability Check
+<b class="fc">&nbsp;        List&lt;String&gt; availableDroneIDs = stream(servicePointDrones)</b>
+<b class="fc">&nbsp;                .map(spd -&gt; spd.getAvailableDroneIDs(medDispatchRecs))</b>
+<b class="fc">&nbsp;                .flatMap(List::stream)</b>
+<b class="fc">&nbsp;                .toList();</b>
+&nbsp;
+<b class="fc">&nbsp;        List&lt;Drone&gt; availableDrones = drones.stream().filter(d -&gt; availableDroneIDs.contains(d.getId())).toList();</b>
+&nbsp;
+&nbsp;        // Attribute Check
+<b class="fc">&nbsp;        availableDrones = availableDrones.stream()</b>
+<b class="fc">&nbsp;                .filter(stream(medDispatchRecs).map(mdr -&gt; mdr.getQueries().stream()</b>
+<b class="fc">&nbsp;                                .map(Query::getPredicate).reduce(x -&gt; true, Predicate::and))</b>
+<b class="fc">&nbsp;                        .reduce(x -&gt; true, Predicate::and))</b>
+<b class="fc">&nbsp;                .toList();</b>
+&nbsp;
+&nbsp;        // maxCost Check
+<b class="fc">&nbsp;        return availableDrones.stream()</b>
+<b class="fc">&nbsp;                .filter(d -&gt; stream(medDispatchRecs).filter(mdr -&gt; mdr.getMaxCost() &gt; 0).allMatch(mdr -&gt; evaluateCostForJourney(d, getServicePointForDrone(d), mdr.getDeliveryPosition()) &lt; mdr.getMaxCost()))</b>
+<b class="fc">&nbsp;                .toList();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private double evaluateCostForJourney(Drone drone, Position start, Position end)
+&nbsp;    {
+&nbsp;        // Multiply by two because it&#39;s there and back
+<b class="fc">&nbsp;        return (start.distanceTo(end).divide(BigDecimal.valueOf(0.00015), RoundingMode.HALF_UP)).doubleValue() * drone.getCostPerMove() * 2 + drone.getCostInitial() + drone.getCostFinal();</b>
+&nbsp;    }
+&nbsp;    public Position getServicePointForDrone(Drone drone)
+&nbsp;    {
+<b class="fc">&nbsp;        String spdID = stream(servicePointDrones).filter(spd -&gt; spd.hasDrone(drone.getId()))</b>
+<b class="fc">&nbsp;                .findFirst()</b>
+<b class="fc">&nbsp;                .get()</b>
+<b class="fc">&nbsp;                .getServicePointId();</b>
+&nbsp;
+<b class="fc">&nbsp;        return servicePoints.stream().filter(sp -&gt; sp.getId().equals(spdID))</b>
+<b class="fc">&nbsp;                .findFirst()</b>
+<b class="fc">&nbsp;                .get()</b>
+<b class="fc">&nbsp;                .getPosition();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;Drone&gt; getDrones() {
+<b class="fc">&nbsp;        return drones;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setDrones(List&lt;Drone&gt; drones) {
+<b class="nc">&nbsp;        this.drones = drones;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;ServicePoint&gt; getServicePoints() {
+<b class="nc">&nbsp;        return servicePoints;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setServicePoints(List&lt;ServicePoint&gt; servicePoints) {
+<b class="nc">&nbsp;        this.servicePoints = servicePoints;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public ServicePointDrones[] getServicePointDrones() {
+<b class="nc">&nbsp;        return servicePointDrones;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setServicePointDrones(ServicePointDrones[] servicePointDrones) {
+<b class="nc">&nbsp;        this.servicePointDrones = servicePointDrones;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;Region&gt; getRestrictedAreas() {
+<b class="fc">&nbsp;        return restrictedAreas;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setRestrictedAreas(List&lt;Region&gt; restrictedAreas) {
+<b class="nc">&nbsp;        this.restrictedAreas = restrictedAreas;</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-01 19:29</div>
+</div>
+</body>
+</html>

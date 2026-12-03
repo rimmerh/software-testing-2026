@@ -1,0 +1,219 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=windows-1252"> 
+  <title>Coverage Report > DroneController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">ilp.cw.ilp_cw2.controllers</a>
+</div>
+
+<h1>Coverage Summary for Class: DroneController (ilp.cw.ilp_cw2.controllers)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">DroneController</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (10/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (32/32)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">DroneController$$SpringCGLIB$$0</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (10/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (32/32)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package ilp.cw.ilp_cw2.controllers;
+&nbsp;
+&nbsp;import ilp.cw.ilp_cw2.*;
+&nbsp;import org.apache.coyote.Response;
+&nbsp;import org.springframework.boot.SpringBootConfiguration;
+&nbsp;import org.springframework.http.HttpStatus;
+&nbsp;import org.springframework.http.ResponseEntity;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;
+&nbsp;import java.io.IOException;
+&nbsp;import java.math.BigDecimal;
+&nbsp;import java.util.*;
+&nbsp;import java.util.function.Predicate;
+&nbsp;import java.util.stream.Stream;
+&nbsp;
+&nbsp;@RestController
+&nbsp;@RequestMapping(&quot;api/v1&quot;)
+&nbsp;@SpringBootConfiguration
+&nbsp;public class DroneController {
+<b class="fc">&nbsp;    Mapper mapper = new Mapper();</b>
+&nbsp;    private final DroneManager droneManager;
+&nbsp;
+&nbsp;    // droneManager has different values depending on whether the endpoint, or local test values are being used
+<b class="fc">&nbsp;    public DroneController() throws IOException {</b>
+<b class="fc">&nbsp;        droneManager = new DroneManager(mapper, false);</b>
+&nbsp;    }
+<b class="fc">&nbsp;    public DroneController(Boolean testing) throws IOException{</b>
+<b class="fc">&nbsp;        droneManager = new DroneManager(mapper, testing);</b>
+&nbsp;    }
+<b class="fc">&nbsp;    public DroneManager getDroneManager() {return droneManager;}</b>
+&nbsp;
+&nbsp;    @GetMapping(&quot;/dronesWithCooling/{state}&quot;)
+&nbsp;    public ResponseEntity&lt;List&lt;Drone&gt;&gt; dronesWithCooling(@PathVariable Boolean state)
+&nbsp;    {
+<b class="fc">&nbsp;        List&lt;Drone&gt; correctDrones = droneManager.getDrones().stream().filter(d -&gt; d.getCooling() == state).toList();</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok(correctDrones);</b>
+&nbsp;    }
+&nbsp;    @GetMapping(&quot;/droneDetails/{id}&quot;)
+&nbsp;    public ResponseEntity&lt;Drone&gt; droneDetails(@PathVariable String id)
+&nbsp;    {
+<b class="fc">&nbsp;        List&lt;Drone&gt; matching = droneManager.getDrones().stream().filter(d -&gt; Objects.equals(d.getId(), id)).toList();</b>
+<b class="fc">&nbsp;        if (matching.isEmpty())</b>
+&nbsp;        {
+<b class="fc">&nbsp;            return new ResponseEntity&lt;&gt;(HttpStatus.NOT_FOUND);</b>
+&nbsp;        }
+&nbsp;        else
+&nbsp;        {
+<b class="fc">&nbsp;            return ResponseEntity.ok(matching.getFirst());</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;    @GetMapping(&quot;/queryAsPath/{attributeName}/{attributeValue}&quot;)
+&nbsp;    public ResponseEntity&lt;List&lt;String&gt;&gt; queryAsPath(@PathVariable String attributeName, @PathVariable String attributeValue)
+&nbsp;    {
+&nbsp;        // Creates a custom query based on the path variables
+&nbsp;        // Filters the drones available under droneManager based on the query
+<b class="fc">&nbsp;        Query query = new Query(attributeName, &quot;=&quot;, attributeValue);</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok(droneManager.getDrones().stream().filter(query.getPredicate()).map(Drone::getId).toList());</b>
+&nbsp;    }
+&nbsp;    @PostMapping(&quot;/query&quot;)
+&nbsp;    public ResponseEntity&lt;List&lt;String&gt;&gt; query(@RequestBody Query[] queries)
+&nbsp;    {
+&nbsp;        // Takes all the queries, converts them into predicates, then uses .reduce() to chain all the predicates together using AND
+&nbsp;        // Filters droneManager&#39;s drones by this combined predicate
+<b class="fc">&nbsp;        List&lt;Predicate&lt;Drone&gt;&gt; predicates = Arrays.stream(queries).map(Query::getPredicate).toList();</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok(droneManager.getDrones().stream().filter(predicates.stream()</b>
+<b class="fc">&nbsp;                .reduce(x -&gt; true, Predicate::and)).map(Drone::getId).toList());</b>
+&nbsp;    }
+&nbsp;    @PostMapping(&quot;/queryAvailableDrones&quot;)
+&nbsp;    public ResponseEntity&lt;List&lt;String&gt;&gt; queryAvailableDrones(@RequestBody MedDispatchRecDTO[] medDispatchRecDTOs)
+&nbsp;    {
+&nbsp;        // This has a slightly different format because of availability being factored in
+&nbsp;        // Maps the DTOs to records, then passes the records as they are and converts them to queries/predicates within the function
+<b class="fc">&nbsp;        MedDispatchRec[] medDispatchRecs = Arrays.stream(medDispatchRecDTOs).map(MedDispatchRec::new).toArray(MedDispatchRec[]::new);</b>
+<b class="fc">&nbsp;        return new ResponseEntity&lt;List&lt;String&gt;&gt;(droneManager.makeDroneAvailabilityQuery(medDispatchRecs).stream().map(Drone::getId).toList(), HttpStatus.OK);</b>
+&nbsp;    }
+&nbsp;    @PostMapping(&quot;/calcDeliveryPath&quot;)
+&nbsp;    public ResponseEntity&lt;DeliveryPathDTO&gt; calcDeliveryPath(@RequestBody MedDispatchRecDTO[] medDispatchRecDTOs)
+&nbsp;    {
+&nbsp;        // Basic setup, converts DTOs to records like before and passes them straight to the function
+<b class="fc">&nbsp;        MedDispatchRec[] medDispatchRecs = Arrays.stream(medDispatchRecDTOs).map(MedDispatchRec::new).toArray(MedDispatchRec[]::new);</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok(droneManager.calcDeliveryPath(medDispatchRecs));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @PostMapping(&quot;/calcDeliveryPathAsGeoJson&quot;)
+&nbsp;    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; calcDeliveryPathAsGeoJson(@RequestBody MedDispatchRecDTO[] medDispatchRecDTOs)
+&nbsp;    {
+&nbsp;        // Slightly longer since some data wrangling is needed to get results into the right format
+&nbsp;        // Output stream converts a list of positions into a list of coordinates which satisfies the LineString format
+<b class="fc">&nbsp;        double[][] coordinates = Arrays.stream(droneManager.calcSingleDroneDeliveryPathForGeoJson(Arrays.stream(medDispatchRecDTOs).map(MedDispatchRec::new).toArray(MedDispatchRec[]::new)))</b>
+<b class="fc">&nbsp;                                    .map(p -&gt; new double[] {p.getLng().doubleValue(), p.getLat().doubleValue() })</b>
+<b class="fc">&nbsp;                                    .toArray(double[][]::new);</b>
+&nbsp;
+<b class="fc">&nbsp;        Map&lt;String, Object&gt; geoJson = new HashMap&lt;&gt;();</b>
+<b class="fc">&nbsp;        geoJson.put(&quot;properties&quot;, new HashMap&lt;&gt;());</b>
+<b class="fc">&nbsp;        geoJson.put(&quot;type&quot;, &quot;Feature&quot;);</b>
+&nbsp;
+<b class="fc">&nbsp;        Map&lt;String, Object&gt; geometry = new HashMap&lt;&gt;();</b>
+<b class="fc">&nbsp;        geometry.put(&quot;type&quot;, &quot;LineString&quot;);</b>
+<b class="fc">&nbsp;        geometry.put(&quot;coordinates&quot;, coordinates);</b>
+&nbsp;
+<b class="fc">&nbsp;        geoJson.put(&quot;geometry&quot;, geometry);</b>
+&nbsp;
+<b class="fc">&nbsp;        return ResponseEntity.ok(geoJson);</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-01 19:29</div>
+</div>
+</body>
+</html>
