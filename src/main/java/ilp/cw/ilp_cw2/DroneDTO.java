@@ -28,11 +28,9 @@ public class DroneDTO {
     public void setId(String id) {
         this.id = id;
     }
-
     public CapabilityList getCapability() {
         return capability;
     }
-
     public void setCapability(CapabilityList capabilities) {
         this.capability = capabilities;
     }
