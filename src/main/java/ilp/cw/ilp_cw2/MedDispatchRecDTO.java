@@ -14,14 +14,6 @@ public class MedDispatchRecDTO {
     private LocalTime time;
     private Requirement requirements;
     private Position destination;
-
-    public MedDispatchRecDTO(String id, LocalDate date, LocalTime time, Requirement requirements, JsonNode destination) {
-        this.id = id;
-        this.date = date;
-        this.time = time;
-        this.requirements = requirements;
-        this.destination = unpackDestination(destination);
-    }
     public MedDispatchRecDTO(String id, LocalDate date, LocalTime time, Requirement requirements, Position destination) {
         this.id = id;
         this.date = date;
@@ -29,13 +21,15 @@ public class MedDispatchRecDTO {
         this.requirements = requirements;
         this.destination = destination;
     }
-    @JsonProperty("destination")
-    private Position unpackDestination(JsonNode destination)
-    {
-        double destinationLng = destination.path("lng").asDouble();
-        double destinationLat = destination.path("lat").asDouble();
 
-        return new Position(destinationLng, destinationLat);
+    public MedDispatchRecDTO() {}
+
+    @JsonProperty("delivery")
+    private void unpackDestination(JsonNode delivery)
+    {
+        double destinationLng = delivery.path("lng").asDouble();
+        double destinationLat = delivery.path("lat").asDouble();
+        this.destination = new Position(destinationLng, destinationLat);
     }
 
     public String getId() {
