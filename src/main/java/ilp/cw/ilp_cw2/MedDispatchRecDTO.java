@@ -1,5 +1,9 @@
 package ilp.cw.ilp_cw2;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.JsonNode;
+import org.springframework.cglib.core.Local;
+
 import java.time.LocalDate;
 import java.time.LocalTime;
 
@@ -9,17 +13,23 @@ public class MedDispatchRecDTO {
     private LocalDate date;
     private LocalTime time;
     private Requirement requirements;
-    private Delivery delivery;
-
-    public MedDispatchRecDTO(String id, LocalDate date, LocalTime time, Requirement requirements, Delivery delivery) {
+    private Position destination;
+    public MedDispatchRecDTO(String id, LocalDate date, LocalTime time, Requirement requirements, Position destination) {
         this.id = id;
         this.date = date;
         this.time = time;
         this.requirements = requirements;
-        this.delivery = delivery;
+        this.destination = destination;
     }
 
-    public MedDispatchRecDTO() {
+    public MedDispatchRecDTO() {}
+
+    @JsonProperty("delivery")
+    private void unpackDestination(JsonNode delivery)
+    {
+        double destinationLng = delivery.path("lng").asDouble();
+        double destinationLat = delivery.path("lat").asDouble();
+        this.destination = new Position(destinationLng, destinationLat);
     }
 
     public String getId() {
@@ -54,11 +64,11 @@ public class MedDispatchRecDTO {
         this.requirements = requirements;
     }
 
-    public Delivery getDelivery() {
-        return delivery;
+    public Position getDestination() {
+        return destination;
     }
 
-    public void setDelivery(Delivery delivery) {
-        this.delivery = delivery;
+    public void setDestination(Position destination) {
+        this.destination = destination;
     }
 }

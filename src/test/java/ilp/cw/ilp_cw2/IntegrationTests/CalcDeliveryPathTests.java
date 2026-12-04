@@ -62,7 +62,7 @@ public class CalcDeliveryPathTests {
     void noDronesAvailableTest()
     {
         MedDispatchRecDTO[] impossibleRequest = new MedDispatchRecDTO[1];
-        impossibleRequest[0] = new MedDispatchRecDTO("1", LocalDate.parse("2025-01-01"), LocalTime.parse("12:00"), new Requirement(), new Delivery(0, 0));
+        impossibleRequest[0] = new MedDispatchRecDTO("1", LocalDate.parse("2025-01-01"), LocalTime.parse("12:00"), new Requirement(), new Position(0, 0));
 
         assert(droneController.calcDeliveryPath(impossibleRequest).getBody().getTotalCost() == 0);
         assert(droneController.calcDeliveryPath(impossibleRequest).getBody().getTotalMoves() == 0);
