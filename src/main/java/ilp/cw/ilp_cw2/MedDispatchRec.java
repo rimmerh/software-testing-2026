@@ -23,7 +23,7 @@ public class MedDispatchRec {
         this.capacity = medDispatchRecDTO.getRequirements().getCapacity();
         this.maxCost = medDispatchRecDTO.getRequirements().getMaxCost();
 
-        this.deliveryPosition = new Position(BigDecimal.valueOf(medDispatchRecDTO.getDelivery().getLng()), BigDecimal.valueOf(medDispatchRecDTO.getDelivery().getLat()));
+        this.deliveryPosition = new Position(medDispatchRecDTO.getDestination().getLng(), medDispatchRecDTO.getDestination().getLat());
     }
 
     public double getCapacity() {
