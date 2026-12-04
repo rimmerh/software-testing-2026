@@ -74,7 +74,7 @@ public class Mapper {
 
     public ServicePoint servicePointDTOToServicePoint(ServicePointDTO servicePointDTO)
     {
-        return new ServicePoint(servicePointDTO.getName(), servicePointDTO.getId(), new Position(servicePointDTO.getLocation().getLng(), servicePointDTO.getLocation().getLat()));
+        return new ServicePoint(servicePointDTO.getName(), servicePointDTO.getId(), new Position(servicePointDTO.getPosition().getLng(), servicePointDTO.getPosition().getLat()));
     }
 
     public Region restrictedAreaDTOToRegion(RestrictedAreaDTO restrictedAreaDTO)

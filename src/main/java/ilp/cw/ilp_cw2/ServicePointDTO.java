@@ -1,10 +1,21 @@
 package ilp.cw.ilp_cw2;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.JsonNode;
+
 public class ServicePointDTO {
 
     private String name;
     private String id;
-    private Location location;
+    private Position position;
+    @JsonProperty("location")
+    private void unpackLocation(JsonNode location)
+    {
+        double lng = location.path("lng").asDouble();
+        double lat = location.path("lat").asDouble();
+        this.position = new Position(lng, lat);
+    }
+
     public String getName() {
         return name;
     }
@@ -21,11 +32,11 @@ public class ServicePointDTO {
         this.id = id;
     }
 
-    public Location getLocation() {
-        return location;
+    public Position getPosition() {
+        return position;
     }
 
-    public void setLocation(Location location) {
-        this.location = location;
+    public void setPosition(Location location) {
+        this.position = position;
     }
 }
