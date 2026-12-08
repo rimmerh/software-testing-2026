@@ -2,12 +2,14 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: ['**']        # every branch, so feature-branch pushes trigger it
   pull_request:
     branches: [main]
 
 jobs:
-  test:
+  # Runs on branch push (besides main)
+  quick-test:
+    if: github.event_name == 'push' && github.ref_name != 'main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,12 +21,52 @@ jobs:
           java-version: '21'
           cache: maven
 
-      - name: Run JUnit tests
+      - name: Pick tests for this branch
+        id: pick
+        run: |
+          case "$GITHUB_REF_NAME" in
+            endpoint*) echo "pattern=com/example/endpoint/**/*" >> "$GITHUB_OUTPUT" ;;
+            payments*) echo "pattern=com/example/payments/**/*" >> "$GITHUB_OUTPUT" ;;
+            *)         echo "pattern=" >> "$GITHUB_OUTPUT" ;;
+          esac
+
+      - name: Run selected JUnit tests
+        env:
+          PATTERN: ${{ steps.pick.outputs.pattern }}
+        run: |
+          if [ -n "$PATTERN" ]; then
+            mvn --batch-mode verify -Dtest="$PATTERN" -Dsurefire.failIfNoSpecifiedTests=false
+          else
+            mvn --batch-mode verify
+          fi
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quick-test-reports
+          path: target/surefire-reports/
+
+  # Runs on PR into main (pushes to main banned by GitHub actions)
+  full-test:
+    if: github.event_name == 'pull_request' || github.ref_name == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Run all JUnit tests
         run: mvn --batch-mode verify
 
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-reports
+          name: full-test-reports
           path: target/surefire-reports/
