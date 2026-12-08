@@ -25,9 +25,11 @@ jobs:
         id: pick
         run: |
           case "$GITHUB_REF_NAME" in
-            endpoint*) echo "pattern=com/example/endpoint/**/*" >> "$GITHUB_OUTPUT" ;;
-            payments*) echo "pattern=com/example/payments/**/*" >> "$GITHUB_OUTPUT" ;;
-            *)         echo "pattern=" >> "$GITHUB_OUTPUT" ;;
+            unit*)              echo "pattern=ilp/cw/ilp_cw2/UnitTests/**/*" >> "$GITHUB_OUTPUT" ;;
+            int*)               echo "pattern=ilp/cw/ilp_cw2/IntegrationTests/**/*" >> "$GITHUB_OUTPUT" ;;
+            ep-validation*)     echo "pattern=ilp/cw/ilp_cw2/EndpointValidationTests/**/*" >> "$GITHUB_OUTPUT" ;;
+            ep-function*)       echo "pattern=ilp/cw/ilp_cw2/EndpointFunctionTests/**/*" >> "$GITHUB_OUTPUT" ;;
+            *)                  echo "pattern=" >> "$GITHUB_OUTPUT" ;;
           esac
 
       - name: Run selected JUnit tests
