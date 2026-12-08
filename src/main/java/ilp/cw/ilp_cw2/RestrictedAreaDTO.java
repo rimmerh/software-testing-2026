@@ -1,6 +1,8 @@
 package ilp.cw.ilp_cw2;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class RestrictedAreaDTO {
 
@@ -9,11 +11,8 @@ public class RestrictedAreaDTO {
     private Location[] vertices;
 
     public RestrictedAreaDTO() {}
-    public RestrictedAreaDTO(String name, int id, Location[] vertices) {
-        this.name = name;
-        this.id = id;
-        this.vertices = vertices;
-    }
+    // @JsonProperty("vertices")
+    // Might need to use ArrayNode instead - rules are different unpacking arrays
     public String getName() {
         return name;
     }
