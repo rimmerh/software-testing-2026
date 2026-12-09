@@ -53,7 +53,7 @@ public class CloseToTests {
 
     @ParameterizedTest(name = "{0}: ({1},{2}) to BORDERLINE")
     @CsvFileSource(resources = "/positions.csv", numLinesToSkip = 1)
-    void testBorderlinePositions(String label, double x, double y) {
+    void testBorderlinePositions(String label, BigDecimal x, BigDecimal y) {
         Position startPosition = new Position(x, y);
         for (Position position: offsetSurroundingPositions(startPosition,0.00015))
         {
