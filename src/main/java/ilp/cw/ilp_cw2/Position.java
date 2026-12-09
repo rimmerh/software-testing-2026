@@ -16,6 +16,7 @@ public class Position {
     @Max (value = 90)
     private BigDecimal lat;
     private final MathContext mc = new MathContext(10); // Set precision to 10 digits
+    private final BigDecimal closeBoundary = BigDecimal.valueOf(0.00015);
 
     public Position(BigDecimal lng, BigDecimal lat) {
         this.lng = lng;
@@ -53,6 +54,11 @@ public class Position {
         BigDecimal latDiff = this.lat.subtract(other.lat);
         BigDecimal lngDiff = this.lng.subtract(other.lng);
         return (latDiff.pow(2).add(lngDiff.pow(2))).sqrt(mc);
+    }
+
+    public boolean isCloseTo(Position other)
+    {
+        return this.distanceTo(other).compareTo(closeBoundary) < 0;
     }
 
     public Position nextPosition(double angle, BigDecimal distance) {
