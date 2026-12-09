@@ -38,7 +38,8 @@ public class DroneController {
     @GetMapping("/droneDetails/{id}")
     public ResponseEntity<Drone> droneDetails(@PathVariable String id)
     {
-        List<Drone> matching = droneManager.getDrones().stream().filter(d -> Objects.equals(d.getId(), id)).toList();
+        Query query = new Query("id", "=", id);
+        List<Drone> matching = droneManager.makeDroneQuery(query);
         if (matching.isEmpty())
         {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);

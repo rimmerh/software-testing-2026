@@ -302,7 +302,7 @@ public class DroneManager {
                 .filter(d -> stream(medDispatchRecs).filter(mdr -> mdr.getMaxCost() > 0).allMatch(mdr -> evaluateCostForJourney(d, getServicePointForDrone(d), mdr.getDeliveryPosition()) < mdr.getMaxCost()))
                 .toList();
     }
-    // Version used for endpoints, returns IDs
+    // Version used for most endpoints (except droneDetails), returns IDs
     // Overloaded methods for single / multiple queries
     public List<String> makeDroneIDQuery(Query query)
     {
@@ -321,7 +321,14 @@ public class DroneManager {
                 .toList();
     }
     // Version used internally, returns drone objects
-    private List<Drone> makeDroneQuery(Stream<Query> queries)
+    // Same overloads
+    public List<Drone> makeDroneQuery(Query query)
+    {
+        return drones.stream()
+                .filter(query.getPredicate())
+                .toList();
+    }
+    public List<Drone> makeDroneQuery(Stream<Query> queries)
     {
         return drones.stream()
                 .filter(queries
