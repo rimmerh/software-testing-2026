@@ -5,8 +5,10 @@ import ilp.cw.ilp_cw2.Region;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvFileSource;
+import org.junit.jupiter.params.provider.FieldSource;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -93,15 +95,63 @@ public class InRegionTests {
             new Position(0, 0)
     });
 
+    // Region does not enclose properly
+    private static final Region incompleteRegionSquare = new Region(new Position[]{
+            new Position(0, 0),
+            new Position(4, 0),
+            new Position(4, 4),
+            new Position(0, 4),
+    });
+
+    // Region is a single vertex
+    private static final Region singlePointRegion = new Region(new Position[]{
+            new Position(0,0)
+    });
+
+    // Region passes through start point, but does not end on it
+    private static final Region bowtieRegion = new Region(new Position[]{
+            new Position(0,0),
+            new Position(3,-1),
+            new Position(3,1),
+            new Position(0,0),
+            new Position(-3, -1),
+            new Position(-3, 1)
+    });
+
+    private Region[] completeRegions = new Region[] {
+            triangleRegion,
+            squareRegion,
+            hexagonRegion,
+            irregularRegion,
+            iShapedRegion,
+            almostEnclosedRegion
+    };
+    private Region[] incompleteRegions = new Region[]{
+            incompleteRegionSquare,
+            singlePointRegion,
+            bowtieRegion
+    };
     private enum Expected { INSIDE, OUTSIDE, BORDER };
     private static void check(Region region, String label, double x, double y, Expected expected) {
         boolean expectedContained = switch (expected) {
-            case INSIDE -> true;
+            case INSIDE, BORDER -> true;
             case OUTSIDE -> false;
-            case BORDER -> true;
         };
         assertEquals(expectedContained,
                 region.containsPosition(new Position(x, y)), label);
+    }
+
+    @ParameterizedTest
+    @FieldSource("completeRegions")
+    void regionIsComplete(Region region){
+        assert(region.isRegionComplete());
+    }
+
+    @ParameterizedTest
+    @FieldSource("incompleteRegions")
+    void regionIsNotComplete(Region region)
+    {
+        assert(!region.isRegionComplete());
     }
 
     @ParameterizedTest(name = "{0}: ({1}, {2}) -> {3}")
