@@ -1,0 +1,17 @@
+label,               x1, y1, x2, y2, expected
+Q1 to Q2,               3,  4, -3,  4,  6
+Q1 to Q3,               3,  4, -3, -4, 10
+Q1 to Q4,               3,  4,  3, -4,  8
+Q2 to Q4,              -3,  4,  3, -4, 10
+Q2 to Q3,              -3,  4, -3, -4,  8
+Q3 to Q4,              -3, -4,  3, -4,  6
++x axis to -x axis,     3,  0, -3,  0,  6
++y axis to -y axis,     0,  4,  0, -4,  8
++x axis to +y axis,     3,  0,  0,  4,  5
+-x axis to -y axis,    -3,  0,  0, -4,  5
+Q1 to origin,           3,  4,  0,  0,  5
+origin to Q3,           0,  0, -3, -4,  5
+Q1 to +x axis,          3,  4,  3,  0,  4
+Q2 to +y axis,         -3,  4,  0,  4,  3
+Q1 to -x axis,          3,  4, -3,  0,  7.211102550927978
+origin to origin,       0,  0,  0,  0,  0
