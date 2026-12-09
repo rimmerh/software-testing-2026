@@ -72,18 +72,18 @@ public class InRegionTests {
     });
 
     // Square C: 6x6 outer, walls 1 thick, 4x4 hollow centre,
-    // 0.2-unit opening in the right wall
+    // 1-unit opening in the right wall
     private static final Region almostEnclosedRegion = new Region(new Position[]{
             new Position(0, 0),
             new Position(6, 0),
-            new Position(6, 2.9),   // bottom edge of opening
-            new Position(5, 2.9),
+            new Position(6, 2.5),   // bottom edge of opening
+            new Position(5, 2.5),
             new Position(5, 1),
             new Position(1, 1),   // inner bottom-left corner
             new Position(1, 5),   // inner top-left corner
             new Position(5, 5),
-            new Position(5, 3.1),
-            new Position(6, 3.1),   // top edge of opening
+            new Position(5, 3.5),
+            new Position(6, 3.5),   // top edge of opening
             new Position(6, 6),
             new Position(0, 6),
             new Position(0, 0)
