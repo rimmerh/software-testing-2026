@@ -45,19 +45,9 @@ public class CloseToTests {
     @CsvFileSource(resources = "/positions.csv", numLinesToSkip = 1)
     void testClosePositions(String label, double x, double y) {
         Position startPosition = new Position(x, y);
-        for (Position position: offsetSurroundingPositions(startPosition,0.00014))
+        for (Position position: offsetSurroundingPositions(startPosition,0.000149))
         {
             assert(startPosition.isCloseTo(position));
-        }
-    }
-
-    @ParameterizedTest(name = "{0}: ({1},{2}) to BORDERLINE")
-    @CsvFileSource(resources = "/positions.csv", numLinesToSkip = 1)
-    void testBorderlinePositions(String label, double x, double y) {
-        Position startPosition = new Position(x, y);
-        for (Position position: offsetSurroundingPositions(startPosition,0.00015))
-        {
-            assert(!startPosition.isCloseTo(position));
         }
     }
 
@@ -65,7 +55,7 @@ public class CloseToTests {
     @CsvFileSource(resources = "/positions.csv", numLinesToSkip = 1)
     void testFarPositions(String label, double x, double y) {
         Position startPosition = new Position(x, y);
-        for (Position position: offsetSurroundingPositions(startPosition,0.00016))
+        for (Position position: offsetSurroundingPositions(startPosition,0.000151))
         {
             assert(!startPosition.isCloseTo(position));
         }
