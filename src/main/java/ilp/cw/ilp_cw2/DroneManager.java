@@ -16,6 +16,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static java.util.Arrays.stream;
+import static java.util.stream.Collectors.toList;
 
 public class DroneManager {
 
@@ -299,6 +300,14 @@ public class DroneManager {
         // maxCost Check
         return availableDrones.stream()
                 .filter(d -> stream(medDispatchRecs).filter(mdr -> mdr.getMaxCost() > 0).allMatch(mdr -> evaluateCostForJourney(d, getServicePointForDrone(d), mdr.getDeliveryPosition()) < mdr.getMaxCost()))
+                .toList();
+    }
+    public List<Drone> makeDroneQuery(List<Query> queries)
+    {
+        return drones.stream()
+                .filter(queries.stream()
+                        .map(Query::getPredicate)
+                        .reduce(x -> true, Predicate::and))
                 .toList();
     }
 
