@@ -59,7 +59,6 @@ public class Position {
     public boolean isCloseTo(Position other)
     {
         BigDecimal distance = this.distanceTo(other);
-        BigDecimal roundedDistance = distance.round(new MathContext(5));
         return distance.compareTo(closeBoundary) < 0;
     }
 
