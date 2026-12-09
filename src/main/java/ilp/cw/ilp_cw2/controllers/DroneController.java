@@ -21,11 +21,8 @@ public class DroneController {
     private final DroneManager droneManager;
 
     // droneManager has different values depending on whether the endpoint, or local test values are being used
-    public DroneController() throws IOException {
-        droneManager = new DroneManager(mapper, false);
-    }
-    public DroneController(Boolean testing) throws IOException{
-        droneManager = new DroneManager(mapper, testing);
+    public DroneController(DroneManager droneManager) throws IOException {
+        this.droneManager = droneManager;
     }
     public DroneManager getDroneManager() {return droneManager;}
 
