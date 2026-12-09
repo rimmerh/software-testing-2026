@@ -21,7 +21,7 @@ public class DroneAvailabilityQueryTests {
     private final Mapper mapper;
     private final MedDispatchRecDTO[] medDispatchRecs;
 
-    DroneController droneController = new DroneController(true);
+    DroneController droneController = new DroneController();
     public DroneAvailabilityQueryTests() throws IOException {
 
         objectMapper = new ObjectMapper();

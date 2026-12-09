@@ -24,7 +24,7 @@ public class CalcDeliveryPathAsGeoJsonTests {
     private final MedDispatchRecDTO[] medDispatchRecs;
     private final MedDispatchRecDTO[] multiDroneMedDispatchRecs;
 
-    DroneController droneController = new DroneController(true);
+    DroneController droneController = new DroneController();
 
     public CalcDeliveryPathAsGeoJsonTests() throws IOException {
 

@@ -15,7 +15,7 @@ import java.util.List;
 public class DynamicQueryTests {
     ;
     ObjectMapper mapper = new ObjectMapper();
-    DroneController droneController = new DroneController(true);
+    DroneController droneController = new DroneController();
 
     public DynamicQueryTests() throws IOException {
     }

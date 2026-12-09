@@ -14,7 +14,7 @@ import java.util.List;
 
 public class StaticQueryTests {
     ObjectMapper mapper = new ObjectMapper();
-    DroneController droneController = new DroneController(true);
+    DroneController droneController = new DroneController();
     public StaticQueryTests() throws IOException {
 
     }

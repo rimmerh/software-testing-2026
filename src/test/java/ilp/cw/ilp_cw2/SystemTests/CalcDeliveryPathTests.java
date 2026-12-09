@@ -22,7 +22,7 @@ public class CalcDeliveryPathTests {
     private final MedDispatchRecDTO[] medDispatchRecs;
     private final MedDispatchRecDTO[] multiDroneMedDispatchRecs;
 
-    DroneController droneController = new DroneController(true);
+    DroneController droneController = new DroneController();
 
     public CalcDeliveryPathTests() throws IOException {
 
