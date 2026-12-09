@@ -1,0 +1,48 @@
+label,x,y,expected
+interior bottom wall,3,0.5,INSIDE
+interior left wall,0.5,3,INSIDE
+interior top wall,3,5.5,INSIDE
+interior lower stub by opening,5.5,1.5,INSIDE
+interior upper stub by opening,5.5,4.5,INSIDE
+interior bottom-left corner wall,0.5,0.5,INSIDE
+interior top-left corner wall,0.5,5.5,INSIDE
+interior left wall level with opening,0.5,2.5,INSIDE
+hollow centre,3,3,OUTSIDE
+hollow lower left,1.5,1.5,OUTSIDE
+hollow upper right,4,4,OUTSIDE
+hollow beside opening,4.5,3,OUTSIDE
+hollow level with opening bottom,3,2.5,OUTSIDE
+hollow level with opening top,3,3.5,OUTSIDE
+opening mouth,5,3,OUTSIDE
+opening middle,5.5,3,OUTSIDE
+opening lower part,5.5,2.75,OUTSIDE
+opening upper part,5.5,3.25,OUTSIDE
+exterior far left,-1,3,OUTSIDE
+exterior far right,7,3,OUTSIDE
+exterior below,3,-1,OUTSIDE
+exterior above,3,7,OUTSIDE
+exterior diagonal,7,7,OUTSIDE
+border outer bottom edge,3,0,BORDER
+border outer left edge,0,3,BORDER
+border outer top edge,3,6,BORDER
+border outer right edge lower,6,1,BORDER
+border outer right edge upper,6,5,BORDER
+border inner bottom edge,3,1,BORDER
+border inner left edge,1,3,BORDER
+border inner top edge,3,5,BORDER
+border opening bottom edge,5.5,2.5,BORDER
+border opening top edge,5.5,3.5,BORDER
+border lower stub inner edge,5,1.5,BORDER
+border upper stub inner edge,5,4.5,BORDER
+vertex x0 y0,0,0,BORDER
+vertex x6 y0,6,0,BORDER
+vertex x6 y2.5,6,2.5,BORDER
+vertex x5 y2.5,5,2.5,BORDER
+vertex x5 y1,5,1,BORDER
+vertex x1 y1,1,1,BORDER
+vertex x1 y5,1,5,BORDER
+vertex x5 y5,5,5,BORDER
+vertex x5 y3.5,5,3.5,BORDER
+vertex x6 y3.5,6,3.5,BORDER
+vertex x6 y6,6,6,BORDER
+vertex x0 y6,0,6,BORDER

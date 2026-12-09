@@ -118,7 +118,7 @@ public class InRegionTests {
             new Position(-3, 1)
     });
 
-    private Region[] completeRegions = new Region[] {
+    private static final Region[] completeRegions = new Region[] {
             triangleRegion,
             squareRegion,
             hexagonRegion,
@@ -126,7 +126,7 @@ public class InRegionTests {
             iShapedRegion,
             almostEnclosedRegion
     };
-    private Region[] incompleteRegions = new Region[]{
+    private static final Region[] incompleteRegions = new Region[]{
             incompleteRegionSquare,
             singlePointRegion,
             bowtieRegion
