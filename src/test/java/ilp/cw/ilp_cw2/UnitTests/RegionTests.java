@@ -20,6 +20,9 @@ public class RegionTests {
         return new Region(positions);
     }
 
+
+    /
+
     @Test
     void createRegionTest(){
         Position p1 = new Position(BigDecimal.ZERO, BigDecimal.ZERO);
