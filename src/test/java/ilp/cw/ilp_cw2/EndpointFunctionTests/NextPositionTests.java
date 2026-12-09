@@ -1,4 +1,4 @@
-package ilp.cw.ilp_cw2.IntegrationTests;
+package ilp.cw.ilp_cw2.EndpointFunctionTests;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import ilp.cw.ilp_cw2.NextPositionDTO;

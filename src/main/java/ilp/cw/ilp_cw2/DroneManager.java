@@ -65,6 +65,11 @@ public class DroneManager {
                     .toList();
         }
     }
+    public DroneManager()
+    {
+        // Override meant for Mocking
+        // Drones / ServicePoints / ServicePointDrones / RestrictedAreas are injected as needed
+    }
 
     public DeliveryPathDTO calcDeliveryPath(MedDispatchRec[] medDispatchRecs) {
         // Filter any drones which can't make all deliveries
