@@ -3,8 +3,12 @@ package ilp.cw.ilp_cw2.UnitTests;
 import ilp.cw.ilp_cw2.Position;
 import ilp.cw.ilp_cw2.Region;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvFileSource;
 
 import java.math.BigDecimal;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class InRegionTests {
 
@@ -55,7 +59,7 @@ public class InRegionTests {
 
     // Capital I: bars 6 wide x 2 tall, stem 2 wide, overall 6 x 8
     // Concave notches: left (x 0-2, y 2-6) and right (x 4-6, y 2-6)
-    private static final Region concaveRegion = new Region(new Position[]{
+    private static final Region iShapedRegion = new Region(new Position[]{
             new Position(0, 0),
             new Position(6, 0),
             new Position(6, 2),
@@ -88,4 +92,51 @@ public class InRegionTests {
             new Position(0, 6),
             new Position(0, 0)
     });
+
+    private enum Expected { INSIDE, OUTSIDE, BORDER };
+    private static void check(Region region, String label, double x, double y, Expected expected) {
+        boolean expectedContained = switch (expected) {
+            case INSIDE -> true;
+            case OUTSIDE -> false;
+            case BORDER -> true;
+        };
+        assertEquals(expectedContained,
+                region.containsPosition(new Position(x, y)), label);
+    }
+
+    @ParameterizedTest(name = "{0}: ({1}, {2}) -> {3}")
+    @CsvFileSource(resources = "/regions/triangle.csv", numLinesToSkip = 1)
+    void triangleContainsPosition(String label, double x, double y, Expected expected) {
+        check(triangleRegion, label, x, y, expected);
+    }
+
+    @ParameterizedTest(name = "{0}: ({1}, {2}) -> {3}")
+    @CsvFileSource(resources = "/regions/square.csv", numLinesToSkip = 1)
+    void squareContainsPosition(String label, double x, double y, Expected expected) {
+        check(squareRegion, label, x, y, expected);
+    }
+
+    @ParameterizedTest(name = "{0}: ({1}, {2}) -> {3}")
+    @CsvFileSource(resources = "/regions/hexagon.csv", numLinesToSkip = 1)
+    void hexagonContainsPosition(String label, double x, double y, Expected expected) {
+        check(hexagonRegion, label, x, y, expected);
+    }
+
+    @ParameterizedTest(name = "{0}: ({1}, {2}) -> {3}")
+    @CsvFileSource(resources = "/regions/irregular.csv", numLinesToSkip = 1)
+    void irregularContainsPosition(String label, double x, double y, Expected expected) {
+        check(irregularRegion, label, x, y, expected);
+    }
+
+    @ParameterizedTest(name = "{0}: ({1}, {2}) -> {3}")
+    @CsvFileSource(resources = "/regions/iShapedPolygon.csv", numLinesToSkip = 1)
+    void iShapeContainsPosition(String label, double x, double y, Expected expected) {
+        check(iShapedRegion, label, x, y, expected);
+    }
+
+    @ParameterizedTest(name = "{0}: ({1}, {2}) -> {3}")
+    @CsvFileSource(resources = "/regions/almostEnclosed.csv", numLinesToSkip = 1)
+    void almostEnclosedContainsPosition(String label, double x, double y, Expected expected) {
+        check(almostEnclosedRegion, label, x, y, expected);
+    }
 }
