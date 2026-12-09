@@ -30,10 +30,13 @@ public class DroneController {
     public DroneManager getDroneManager() {return droneManager;}
 
     @GetMapping("/dronesWithCooling/{state}")
-    public ResponseEntity<List<Drone>> dronesWithCooling(@PathVariable Boolean state)
+    public ResponseEntity<List<String>> dronesWithCooling(@PathVariable Boolean state)
     {
-        List<Drone> correctDrones = droneManager.getDrones().stream().filter(d -> d.getCooling() == state).toList();
-        return ResponseEntity.ok(correctDrones);
+        // This is a strange case because by default, "cooling = false" means that cooling isn't a requirement
+        // So, drones that have cooling can still take the job, they just won't put the package in the cooled compartment
+        // This means that we can't rely on the query+predicate system, so we need to filter directly using another method
+
+        return ResponseEntity.ok(droneManager.getDronesWithCooling(state));
     }
     @GetMapping("/droneDetails/{id}")
     public ResponseEntity<Drone> droneDetails(@PathVariable String id)

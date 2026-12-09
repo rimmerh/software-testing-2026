@@ -336,6 +336,14 @@ public class DroneManager {
                         .reduce(x -> true, Predicate::and))
                 .toList();
     }
+    public List<String> getDronesWithCooling(Boolean state)
+    {
+        return drones
+                .stream()
+                .filter(d -> d.getCooling() == state)
+                .map(Drone::getId)
+            .toList();
+    }
 
     private double evaluateCostForJourney(Drone drone, Position start, Position end)
     {
