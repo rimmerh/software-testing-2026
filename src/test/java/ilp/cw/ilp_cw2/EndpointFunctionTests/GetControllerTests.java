@@ -1,4 +1,4 @@
-package ilp.cw.ilp_cw2.IntegrationTests;
+package ilp.cw.ilp_cw2.EndpointFunctionTests;
 
 import ilp.cw.ilp_cw2.controllers.GetController;
 import org.junit.jupiter.api.Test;

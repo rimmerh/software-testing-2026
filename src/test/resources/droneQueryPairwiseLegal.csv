@@ -1,0 +1,13 @@
+label,id,heating,cooling,capacity,maxCost,outcome
+L01 id-match heat-true cool-false cap-pos cost-pos,2,true,false,4,0.05,RESULT
+L02 id-match heat-true cool-false cap-neg cost-zero,6,true,false,-1,0,RESULT
+L03 id-match heat-false cool-true cap-zero cost-neg,9,false,true,0,-1,RESULT
+L04 id-nomatch heat-false cool-true cap-pos cost-neg,11,false,true,4,-1,RESULT
+L05 id-nomatch heat-true cool-false cap-neg cost-zero,42,true,false,-1,0,RESULT
+L06 id-nomatch heat-true cool-true cap-zero cost-pos,100,true,true,0,0.05,RESULT
+L07 id-neg heat-true cool-false cap-pos cost-pos,-1,true,false,4,0.05,RESULT
+L08 id-neg heat-true cool-true cap-neg cost-neg,-7,true,true,-1,-1,RESULT
+L09 id-neg heat-false cool-true cap-zero cost-zero,-100,false,true,0,0,RESULT
+L10 id-zero heat-true cool-true cap-pos cost-zero,0,true,true,4,0,RESULT
+L11 id-zero heat-false cool-false cap-neg cost-pos,0,false,false,-1,0.05,RESULT
+L12 id-zero heat-false cool-false cap-zero cost-neg,0,false,false,0,-1,RESULT
