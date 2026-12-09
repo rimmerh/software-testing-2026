@@ -303,6 +303,14 @@ public class DroneManager {
                 .toList();
     }
     // Version used for endpoints, returns IDs
+    // Overloaded methods for single / multiple queries
+    public List<String> makeDroneIDQuery(Query query)
+    {
+        return drones.stream()
+                .filter(query.getPredicate())
+                .map(Drone::getId)
+                .toList();
+    }
     public List<String> makeDroneIDQuery(Stream<Query> queries)
     {
         return drones.stream()

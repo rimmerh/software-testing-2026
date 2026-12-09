@@ -52,14 +52,15 @@ public class DroneController {
     public ResponseEntity<List<String>> queryAsPath(@PathVariable String attributeName, @PathVariable String attributeValue)
     {
         // Creates a custom query based on the path variables
-        // Filters the drones available under droneManager based on the query
+        // Passes query to same DroneManager
+
         Query query = new Query(attributeName, "=", attributeValue);
-        return ResponseEntity.ok(droneManager.getDrones().stream().filter(query.getPredicate()).map(Drone::getId).toList());
+        return ResponseEntity.ok(droneManager.makeDroneIDQuery(query));
     }
     @PostMapping("/query")
     public ResponseEntity<List<String>> query(@RequestBody Query[] queries)
     {
-        // Takes all the queries, converts them into stream, passes them to DroneManager
+        // Takes all the queries, converts them into stream, passes them to DroneManager using overloaded method
         // Retrieves IDs on output
 
         Stream<Query> queryStream = Arrays.stream(queries);
