@@ -302,10 +302,21 @@ public class DroneManager {
                 .filter(d -> stream(medDispatchRecs).filter(mdr -> mdr.getMaxCost() > 0).allMatch(mdr -> evaluateCostForJourney(d, getServicePointForDrone(d), mdr.getDeliveryPosition()) < mdr.getMaxCost()))
                 .toList();
     }
-    public List<Drone> makeDroneQuery(List<Query> queries)
+    // Version used for endpoints, returns IDs
+    public List<String> makeDroneIDQuery(Stream<Query> queries)
     {
         return drones.stream()
-                .filter(queries.stream()
+                .filter(queries
+                        .map(Query::getPredicate)
+                        .reduce(x -> true, Predicate::and))
+                .map(Drone::getId)
+                .toList();
+    }
+    // Version used internally, returns drone objects
+    private List<Drone> makeDroneQuery(Stream<Query> queries)
+    {
+        return drones.stream()
+                .filter(queries
                         .map(Query::getPredicate)
                         .reduce(x -> true, Predicate::and))
                 .toList();

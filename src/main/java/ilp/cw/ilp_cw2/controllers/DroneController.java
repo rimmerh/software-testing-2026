@@ -59,11 +59,11 @@ public class DroneController {
     @PostMapping("/query")
     public ResponseEntity<List<String>> query(@RequestBody Query[] queries)
     {
-        // Takes all the queries, converts them into predicates, then uses .reduce() to chain all the predicates together using AND
-        // Filters droneManager's drones by this combined predicate
-        List<Predicate<Drone>> predicates = Arrays.stream(queries).map(Query::getPredicate).toList();
-        return ResponseEntity.ok(droneManager.getDrones().stream().filter(predicates.stream()
-                .reduce(x -> true, Predicate::and)).map(Drone::getId).toList());
+        // Takes all the queries, converts them into stream, passes them to DroneManager
+        // Retrieves IDs on output
+
+        Stream<Query> queryStream = Arrays.stream(queries);
+        return ResponseEntity.ok(droneManager.makeDroneIDQuery(queryStream));
     }
     @PostMapping("/queryAvailableDrones")
     public ResponseEntity<List<String>> queryAvailableDrones(@RequestBody MedDispatchRecDTO[] medDispatchRecDTOs)
