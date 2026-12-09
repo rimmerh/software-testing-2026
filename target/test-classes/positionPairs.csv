@@ -13,5 +13,5 @@ Q1 to origin,           3,  4,  0,  0,  5
 origin to Q3,           0,  0, -3, -4,  5
 Q1 to +x axis,          3,  4,  3,  0,  4
 Q2 to +y axis,         -3,  4,  0,  4,  3
-Q1 to -x axis,          3,  4, -3,  0,  7.211102550927978
+Q1 to -x axis,          3,  4, -3,  0,  7.211102551
 origin to origin,       0,  0,  0,  0,  0
