@@ -15,7 +15,7 @@ public class Position {
     @Min (value = -90)
     @Max (value = 90)
     private BigDecimal lat;
-    private MathContext mc = new MathContext(10); // Set precision to 10 digits
+    private final MathContext mc = new MathContext(10); // Set precision to 10 digits
 
     public Position(BigDecimal lng, BigDecimal lat) {
         this.lng = lng;
