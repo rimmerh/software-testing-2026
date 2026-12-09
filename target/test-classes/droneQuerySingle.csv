@@ -1,0 +1,15 @@
+label,field,value
+id-match,id,5
+id-nomatch,id,42
+id-neg,id,-3
+id-zero,id,0
+heating-true,heating,true
+heating-false,heating,false
+cooling-true,cooling,true
+cooling-false,cooling,false
+capacity-pos,capacity,4
+capacity-neg,capacity,-1
+capacity-zero,capacity,0
+maxCost-pos,maxCost,0.05
+maxCost-neg,maxCost,-1
+maxCost-zero,maxCost,0

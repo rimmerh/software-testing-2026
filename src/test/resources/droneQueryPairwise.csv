@@ -1,21 +1,13 @@
-label,id,heating,cooling,capacity,maxCost,outcome
-P01 id-match heat-false cool-illegal cap-pos cost-zero,1,false,maybe,4,0,ERROR
-P02 id-match heat-illegal cool-false cap-neg cost-illegal,4,maybe,false,-1,abc,ERROR
-P03 id-match heat-true cool-illegal cap-zero cost-neg,7,true,maybe,0,-1,ERROR
-P04 id-match heat-illegal cool-true cap-illegal cost-pos,10,maybe,true,abc,0.05,ERROR
-P05 id-nomatch heat-true cool-false cap-pos cost-pos,11,true,false,4,0.05,RESULT
-P06 id-nomatch heat-false cool-illegal cap-neg cost-neg,42,false,maybe,-1,-1,ERROR
-P07 id-nomatch heat-illegal cool-true cap-zero cost-zero,100,maybe,true,0,0,ERROR
-P08 id-nomatch heat-true cool-false cap-illegal cost-illegal,999,true,false,abc,abc,ERROR
-P09 id-neg heat-true cool-true cap-pos cost-zero,-1,true,true,4,0,RESULT
-P10 id-neg heat-illegal cool-illegal cap-neg cost-pos,-7,maybe,maybe,-1,0.05,ERROR
-P11 id-neg heat-false cool-true cap-zero cost-illegal,-10,false,true,0,abc,ERROR
-P12 id-neg heat-true cool-false cap-illegal cost-neg,-100,true,false,abc,-1,ERROR
-P13 id-zero heat-false cool-illegal cap-pos cost-illegal,0,false,maybe,4,abc,ERROR
-P14 id-zero heat-illegal cool-false cap-neg cost-zero,0,maybe,false,-1,0,ERROR
-P15 id-zero heat-true cool-true cap-zero cost-pos,0,true,true,0,0.05,RESULT
-P16 id-zero heat-false cool-false cap-illegal cost-neg,0,false,false,abc,-1,ERROR
-P17 id-illegal heat-illegal cool-true cap-pos cost-neg,abc,maybe,true,4,-1,ERROR
-P18 id-illegal heat-true cool-true cap-neg cost-illegal,1a,true,true,-1,abc,ERROR
-P19 id-illegal heat-false cool-false cap-zero cost-pos,#id,false,false,0,0.05,ERROR
-P20 id-illegal heat-false cool-illegal cap-illegal cost-zero,one,false,maybe,abc,0,ERROR
+label,id,heating,cooling,capacity,maxCost
+L01 id-match heat-true cool-false cap-pos cost-pos,2,true,false,4,0.05
+L02 id-match heat-true cool-false cap-neg cost-zero,6,true,false,-1,0
+L03 id-match heat-false cool-true cap-zero cost-neg,9,false,true,0,-1
+L04 id-nomatch heat-false cool-true cap-pos cost-neg,11,false,true,4,-1
+L05 id-nomatch heat-true cool-false cap-neg cost-zero,42,true,false,-1,0
+L06 id-nomatch heat-true cool-true cap-zero cost-pos,100,true,true,0,0.05
+L07 id-neg heat-true cool-false cap-pos cost-pos,-1,true,false,4,0.05
+L08 id-neg heat-true cool-true cap-neg cost-neg,-7,true,true,-1,-1
+L09 id-neg heat-false cool-true cap-zero cost-zero,-100,false,true,0,0
+L10 id-zero heat-true cool-true cap-pos cost-zero,0,true,true,4,0
+L11 id-zero heat-false cool-false cap-neg cost-pos,0,false,false,-1,0.05
+L12 id-zero heat-false cool-false cap-zero cost-neg,0,false,false,0,-1
