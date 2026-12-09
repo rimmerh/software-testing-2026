@@ -17,7 +17,7 @@ public class NextPositionTests {
     private static final MathContext mc = new MathContext(10);
 
     @ParameterizedTest(name = "{0}: (0,0) at {1} degrees = ({2}, {3})")
-    @CsvFileSource(resources = "/compassDirections.csv")
+    @CsvFileSource(resources = "/compassDirections.csv", numLinesToSkip = 1)
     void testDirections(String label, double angle, BigDecimal expectedLng, BigDecimal expectedLat)
     {
         DecimalFormat df = new DecimalFormat("#.######"); // Six d.p.
