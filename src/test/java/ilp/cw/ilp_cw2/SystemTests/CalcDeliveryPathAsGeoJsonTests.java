@@ -1,4 +1,4 @@
-package ilp.cw.ilp_cw2.IntegrationTests;
+package ilp.cw.ilp_cw2.SystemTests;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
