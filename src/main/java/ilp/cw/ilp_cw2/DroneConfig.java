@@ -22,8 +22,16 @@ public class DroneConfig {
     // false (default) = live endpoint data, true = local test data.
     // Tests switch it on with @SpringBootTest(properties = "drone.use-test-data=true")
     @Bean
-    public DroneManager droneManager(Mapper mapper,
-                                     @Value("${drone.use-test-data:false}") boolean useTestData) throws IOException {
-        return new DroneManager(mapper, useTestData);
+    public DroneManager droneManager(@Value("${drone.use-test-data:false}") boolean useTestData) throws IOException {
+        System.out.println("droneManager bean: useTestData=" + useTestData);
+        DroneManager manager = new DroneManager();
+        if (useTestData) {
+            manager.loadFromFiles("src/test/resources/testJson/");
+        }
+        else
+        {
+            manager.loadFromEndpoint();
+        }
+        return manager;
     }
 }

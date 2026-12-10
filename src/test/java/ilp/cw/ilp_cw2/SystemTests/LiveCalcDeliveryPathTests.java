@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.*;
         properties = "drone.use-test-data=true")
 public class LiveCalcDeliveryPathTests {
     private static final String ENDPOINT = "/api/v1/calcDeliveryPath";
-    private static final String TEST_JSON = "src/main/java/ilp/cw/ilp_cw2/testJson/";
+    private static final String TEST_JSON = "src/test/resources/testJson/";
     private static final long MAX_SEARCH_TIME_MS = 30000; // 30 seconds
 
     @Autowired private TestRestTemplate restTemplate;
@@ -42,8 +42,18 @@ public class LiveCalcDeliveryPathTests {
     private final MedDispatchRecDTO[] multiDroneMedDispatchRecs;
 
     public LiveCalcDeliveryPathTests() throws IOException {
-        medDispatchRecs = load("medDispatchRec.json");
-        multiDroneMedDispatchRecs = load("multiDroneDeliveryMDR.json");
+        medDispatchRecs = loadMDRs("medDispatchRec.json");
+        multiDroneMedDispatchRecs = loadMDRs("multiDroneDeliveryMDR.json");
+    }
+    private Drone[] loadDrones(String fileName) throws IOException {
+        return objectMapper.readValue(Paths.get(TEST_JSON + fileName).toFile(),
+                        new TypeReference<List<DroneDTO>>() {})
+                .stream().map(Drone::new)
+                .toArray(Drone[]::new);
+    }
+    private MedDispatchRecDTO[] loadMDRs(String fileName) throws IOException {
+        return objectMapper.readValue(Paths.get(TEST_JSON + fileName).toFile(),
+                new TypeReference<List<MedDispatchRecDTO>>() {}).toArray(MedDispatchRecDTO[]::new);
     }
 
     private MedDispatchRecDTO[] load(String fileName) throws IOException {
@@ -53,8 +63,7 @@ public class LiveCalcDeliveryPathTests {
 
     // Single place that performs the real HTTP call
     private DeliveryPathDTO calcDeliveryPath(MedDispatchRecDTO[] request) {
-        ResponseEntity<DeliveryPathDTO> response =
-                restTemplate.postForEntity(ENDPOINT, request, DeliveryPathDTO.class);
+        ResponseEntity<DeliveryPathDTO> response = restTemplate.postForEntity(ENDPOINT, request, DeliveryPathDTO.class);
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
         return response.getBody();

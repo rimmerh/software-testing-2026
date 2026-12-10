@@ -10,6 +10,12 @@ public class ServicePoint {
         this.id = id;
         this.position = position;
     }
+    public ServicePoint(ServicePointDTO dto)
+    {
+        this.name = dto.getName();
+        this.id = dto.getId();
+        this.position = dto.getPosition();
+    }
 
     public String getName() {
         return name;

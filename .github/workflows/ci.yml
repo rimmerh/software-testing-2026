@@ -82,7 +82,7 @@ jobs:
     env:
       PORT: 8080
       BASE_URL: http://localhost:8080/api/v1
-      TEST_JSON: src/main/java/ilp/cw/ilp_cw2/testJson
+      TEST_JSON: src/test/resources/testJson
     steps:
       - uses: actions/checkout@v4
 
