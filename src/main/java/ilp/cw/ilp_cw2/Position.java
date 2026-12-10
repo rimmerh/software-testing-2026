@@ -63,6 +63,9 @@ public class Position {
         return distance.compareTo(closeBoundary) < 0;
     }
 
+    public Position nextPosition(double angle) {
+        return nextPosition(angle, closeBoundary);
+    }
     public Position nextPosition(double angle, BigDecimal distance) {
         
         double rads = Math.toRadians(angle); // Convert to bearing and then radians
@@ -75,5 +78,10 @@ public class Position {
     public Boolean matches(Position p)
     {
         return (p.getLng().compareTo(this.lng) == 0) && (p.getLat().compareTo(this.lat) == 0);
+    }
+
+    @Override
+    public String toString(){
+        return "(" + lng + ", " + lat + ")";
     }
 }

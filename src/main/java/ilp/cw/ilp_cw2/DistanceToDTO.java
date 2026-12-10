@@ -10,6 +10,12 @@ public class DistanceToDTO {
     @NotNull (message = "Field 'position2' mispelled or missing")
     private Position position2;
 
+    public DistanceToDTO() {}
+    public DistanceToDTO(Position position1, Position position2) {
+        this.position1 = position1;
+        this.position2 = position2;
+    }
+
     // Getters and setters
     public Position getPosition1() {
         return position1;

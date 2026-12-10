@@ -135,8 +135,6 @@ public class LiveDroneQueryTests {
         }
         return Optional.empty();
     }
-
-    // Window bounds are inclusive
     private boolean isAvailable(String droneId, LocalDate date, LocalTime time) {
         return availability.getOrDefault(droneId, List.of()).stream()
                 .anyMatch(w -> w.day() == date.getDayOfWeek()
