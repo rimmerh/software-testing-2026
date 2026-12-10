@@ -24,6 +24,7 @@ public class DroneManager {
     private List<ServicePoint> servicePoints;
     private ServicePointDrones[] servicePointDrones;
     private List<Region> restrictedAreas;
+    public DroneManager() {} // For testing, WIP
     public DroneManager(Mapper externalMapper, Boolean testing) throws IOException {
         ObjectMapper mapper = new ObjectMapper();
 
