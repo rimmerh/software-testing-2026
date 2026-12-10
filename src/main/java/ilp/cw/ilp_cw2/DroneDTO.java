@@ -1,10 +1,15 @@
 package ilp.cw.ilp_cw2;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
+
 public class DroneDTO {
+    @NotBlank
     private String name;
-    private String id;
+    @Positive
+    private int id;
     private CapabilityList capability;
-    public DroneDTO(String name, String id, CapabilityList capability) {
+    public DroneDTO(String name, int id, CapabilityList capability) {
         this.name = name;
         this.id = id;
         this.capability = capability;
@@ -21,11 +26,11 @@ public class DroneDTO {
         this.name = name;
     }
 
-    public String getId() {
+    public int getId() {
         return id;
     }
 
-    public void setId(String id) {
+    public void setId(int id) {
         this.id = id;
     }
     public CapabilityList getCapability() {

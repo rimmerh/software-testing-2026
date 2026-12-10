@@ -55,18 +55,6 @@ public class Mapper {
                 droneDTO.getCapability().getCostFinal()
         );
     }
-    public DroneDTO mapDroneToDroneDTO(Drone drone)
-    {
-        return new DroneDTO(drone.getName(), drone.getId(), new CapabilityList(
-                drone.getCooling(),
-                drone.getHeating(),
-                drone.getCapacity(),
-                drone.getMaxMoves(),
-                drone.getCostPerMove(),
-                drone.getCostInitial(),
-                drone.getCostFinal()
-        ));
-    }
     public MedDispatchRec mapMedDispatchRecDTOToMedDispatchRec(MedDispatchRecDTO medDispatchRecDTO)
     {
         return new MedDispatchRec(medDispatchRecDTO);
