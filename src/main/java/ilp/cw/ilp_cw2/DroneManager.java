@@ -65,6 +65,7 @@ public class DroneManager {
                     .toList();
         }
     }
+    public DroneManager() { } //check
 
     public DeliveryPathDTO calcDeliveryPath(MedDispatchRec[] medDispatchRecs) {
         // Filter any drones which can't make all deliveries
