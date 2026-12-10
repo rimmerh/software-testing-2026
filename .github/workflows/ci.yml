@@ -168,7 +168,7 @@ jobs:
               kill -0 "$(cat app.pid)" 2>/dev/null || { echo "API stopped after ${i}s"; break; }
               sleep 1
             done
-            kill -0 "$(cat app.pid)" 2>/dev/null && { echo "Still running, forcing stop"; kill -9 "$(cat app.pid)"; }
+            kill -0 "$(cat app.pid)" 2>/dev/null && { echo "Still running, forcing stop"; kill -9 "$(cat app.pid)"; } || true
           else
             echo "API was not running"
           fi
