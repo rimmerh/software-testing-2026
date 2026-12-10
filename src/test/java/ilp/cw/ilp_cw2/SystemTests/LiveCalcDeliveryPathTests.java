@@ -25,7 +25,8 @@ import java.util.stream.IntStream;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = "drone.use-test-data=true")
 public class LiveCalcDeliveryPathTests {
     private static final String ENDPOINT = "/api/v1/calcDeliveryPath";
     private static final String TEST_JSON = "src/test/resources/testJson/";
@@ -52,8 +53,7 @@ public class LiveCalcDeliveryPathTests {
 
     // Single place that performs the real HTTP call
     private DeliveryPathDTO calcDeliveryPath(MedDispatchRecDTO[] request) {
-        ResponseEntity<DeliveryPathDTO> response =
-                restTemplate.postForEntity(ENDPOINT, request, DeliveryPathDTO.class);
+        ResponseEntity<DeliveryPathDTO> response = restTemplate.postForEntity(ENDPOINT, request, DeliveryPathDTO.class);
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
         return response.getBody();

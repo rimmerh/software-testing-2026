@@ -27,9 +27,6 @@ public class DroneManager {
     public DroneManager() throws IOException { }
     public void loadFromEndpoint() {
         EndpointConfig endpointConfig = new EndpointConfig();
-
-        Path check = Paths.get("").resolve("testJson").resolve("drones.json");
-
         drones = endpointConfig.retrieveFromEndpoint(DroneDTO.class, "/drones")
                 .stream()
                 .map(Drone::new)
