@@ -1,4 +1,5 @@
 package ilp.cw.ilp_cw2.SystemTests;
+import com.fasterxml.jackson.databind.JsonNode;
 import ilp.cw.ilp_cw2.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -77,15 +78,19 @@ public class LiveDistanceToTests {
     // ---------- Endpoint call ----------
 
     private BigDecimal callEndpoint(Position a, Position b) {
-        // Adjust DTO/URL to match your controller's actual contract
         var body = new DistanceToDTO(a, b);
-        ResponseEntity<String> resp =
-                rest.postForEntity(ENDPOINT, body, String.class);
+        ResponseEntity<JsonNode> resp =
+                rest.postForEntity(ENDPOINT, body, JsonNode.class);
 
-        assertEquals(HttpStatus.OK, resp.getStatusCode(), "endpoint should return 200");
-        assertNotNull(resp.getBody(), "endpoint should return a body");
-        assertNotNull(resp.getBody(), "distance should be present");
-        return new BigDecimal(resp.getBody().trim());
+        assertEquals(HttpStatus.OK, resp.getStatusCode(),
+                () -> "endpoint returned " + resp.getStatusCode() + " body=" + resp.getBody());
+
+        JsonNode node = resp.getBody();
+        assertNotNull(node, "endpoint should return a body");
+
+        BigDecimal dist = new BigDecimal(String.valueOf(node));
+        assertNotNull(dist, () -> "expected 'distance' field, got: " + node);
+        return dist;
     }
 
     // ---------- The test ----------

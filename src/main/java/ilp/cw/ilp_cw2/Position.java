@@ -63,6 +63,9 @@ public class Position {
         return distance.compareTo(closeBoundary) < 0;
     }
 
+    public Position nextPosition(double angle) {
+        return nextPosition(angle, closeBoundary);
+    }
     public Position nextPosition(double angle, BigDecimal distance) {
         
         double rads = Math.toRadians(angle); // Convert to bearing and then radians
