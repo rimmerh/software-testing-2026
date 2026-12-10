@@ -25,8 +25,12 @@ public class DroneConfig {
     public DroneManager droneManager(@Value("${drone.use-test-data:false}") boolean useTestData) throws IOException {
         System.out.println("droneManager bean: useTestData=" + useTestData);
         DroneManager manager = new DroneManager();
-        if (!useTestData) {
-            manager.loadFromEndpoint();        // live loader
+        if (useTestData) {
+            manager.loadFromFiles("src/test/resources/testJson/");
+        }
+        else
+        {
+            manager.loadFromEndpoint();
         }
         return manager;
     }

@@ -42,8 +42,18 @@ public class LiveCalcDeliveryPathTests {
     private final MedDispatchRecDTO[] multiDroneMedDispatchRecs;
 
     public LiveCalcDeliveryPathTests() throws IOException {
-        medDispatchRecs = load("medDispatchRec.json");
-        multiDroneMedDispatchRecs = load("multiDroneDeliveryMDR.json");
+        medDispatchRecs = loadMDRs("medDispatchRec.json");
+        multiDroneMedDispatchRecs = loadMDRs("multiDroneDeliveryMDR.json");
+    }
+    private Drone[] loadDrones(String fileName) throws IOException {
+        return objectMapper.readValue(Paths.get(TEST_JSON + fileName).toFile(),
+                        new TypeReference<List<DroneDTO>>() {})
+                .stream().map(Drone::new)
+                .toArray(Drone[]::new);
+    }
+    private MedDispatchRecDTO[] loadMDRs(String fileName) throws IOException {
+        return objectMapper.readValue(Paths.get(TEST_JSON + fileName).toFile(),
+                new TypeReference<List<MedDispatchRecDTO>>() {}).toArray(MedDispatchRecDTO[]::new);
     }
 
     private MedDispatchRecDTO[] load(String fileName) throws IOException {

@@ -2,6 +2,7 @@ package ilp.cw.ilp_cw2;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 
@@ -24,6 +25,7 @@ public class DroneManager {
     private List<ServicePoint> servicePoints;
     private ServicePointDrones[] servicePointDrones;
     private List<Region> restrictedAreas;
+    private final ObjectMapper objectMapper = new ObjectMapper().registerModule(new JavaTimeModule());
     public DroneManager() throws IOException { }
     public void loadFromEndpoint() {
         EndpointConfig endpointConfig = new EndpointConfig();
@@ -44,6 +46,16 @@ public class DroneManager {
                 .stream()
                 .map(Region::new)
                 .toList();
+    }
+    public void loadFromFiles(String folderName) throws IOException {
+        drones = objectMapper.readValue(Paths.get(folderName + "drones.json").toFile(),
+            new TypeReference<List<DroneDTO>>() {}).stream().map(Drone::new).toList();
+        servicePoints = objectMapper.readValue(Paths.get(folderName + "servicePoints.json").toFile(),
+            new TypeReference<List<ServicePointDTO>>() {}).stream().map(ServicePoint::new).toList();
+        servicePointDrones = objectMapper.readValue(Paths.get(folderName + "servicePointDrones.json").toFile(),
+            new TypeReference<List<ServicePointDrones>>() {}).toArray(ServicePointDrones[]::new);
+        restrictedAreas = objectMapper.readValue(Paths.get(folderName + "restrictedAreas.json").toFile(),
+            new TypeReference<List<RestrictedAreaDTO>>() {}).stream().map(Region::new).toList();
     }
     public DeliveryPathDTO calcDeliveryPath(MedDispatchRec[] medDispatchRecs) {
         // Filter any drones which can't make all deliveries
