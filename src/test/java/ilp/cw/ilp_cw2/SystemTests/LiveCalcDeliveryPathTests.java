@@ -25,11 +25,10 @@ import java.util.stream.IntStream;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "drone.use-test-data=true")
+        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public class LiveCalcDeliveryPathTests {
     private static final String ENDPOINT = "/api/v1/calcDeliveryPath";
-    private static final String TEST_JSON = "/src/test/resources/testJson/";
+    private static final String TEST_JSON = "src/test/resources/testJson/";
     private static final long MAX_SEARCH_TIME_MS = 30000; // 30 seconds
 
     @Autowired private TestRestTemplate restTemplate;

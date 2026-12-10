@@ -24,47 +24,29 @@ public class DroneManager {
     private List<ServicePoint> servicePoints;
     private ServicePointDrones[] servicePointDrones;
     private List<Region> restrictedAreas;
-    public DroneManager() {} // For testing, WIP
-    public DroneManager(Mapper externalMapper, Boolean testing) throws IOException {
-        ObjectMapper mapper = new ObjectMapper();
+    public DroneManager() throws IOException {
+        // Pulls data from pre-configured endpoint
+        EndpointConfig endpointConfig = new EndpointConfig();
 
-        if (testing)
-        {
-            // Pulls data from local test files
-            drones = mapper.readValue(Paths.get("src/main/java/ilp/cw/ilp_cw2/testJson/drones.json").toFile(), new TypeReference<List<DroneDTO>>() {})
-                    .stream().map(Drone::new).toList();
-            servicePoints = mapper.readValue(Paths.get("src/main/java/ilp/cw/ilp_cw2/testJson/servicePoints.json").toFile(), new TypeReference<List<ServicePointDTO>>() {})
-                    .stream().map(externalMapper::servicePointDTOToServicePoint).toList();
-            servicePointDrones = mapper.readValue(Paths.get("src/main/java/ilp/cw/ilp_cw2/testJson/servicePointDrones.json").toFile(), new TypeReference<List<ServicePointDrones>>() {})
-                    .toArray(ServicePointDrones[]::new);
-            restrictedAreas = mapper.readValue(Paths.get("src/main/java/ilp/cw/ilp_cw2/testJson/restrictedAreas.json").toFile(), new TypeReference<List<RestrictedAreaDTO>>() {})
-                    .stream().map(externalMapper::restrictedAreaDTOToRegion).toList();
-        }
-        else
-        {
-            // Pulls data from pre-configured endpoint
-            EndpointConfig endpointConfig = new EndpointConfig();
+        Path check = Paths.get("").resolve("testJson").resolve("drones.json");
 
-            Path check = Paths.get("").resolve("testJson").resolve("drones.json");
+        drones = endpointConfig.retrieveFromEndpoint(DroneDTO.class, "/drones")
+                .stream()
+                .map(Drone::new)
+                .toList();
 
-            drones = endpointConfig.retrieveFromEndpoint(DroneDTO.class, "/drones")
-                    .stream()
-                    .map(Drone::new)
-                    .toList();
+        servicePoints = endpointConfig.retrieveFromEndpoint(ServicePointDTO.class, "/service-points")
+                .stream()
+                .map(ServicePoint::new)
+                .toList();
 
-            servicePoints = endpointConfig.retrieveFromEndpoint(ServicePointDTO.class, "/service-points")
-                    .stream()
-                    .map(externalMapper::servicePointDTOToServicePoint)
-                    .toList();
+        servicePointDrones = endpointConfig.retrieveFromEndpoint(ServicePointDrones.class, "/drones-for-service-points")
+                .toArray(ServicePointDrones[]::new);
 
-            servicePointDrones = endpointConfig.retrieveFromEndpoint(ServicePointDrones.class, "/drones-for-service-points")
-                    .toArray(ServicePointDrones[]::new);
-
-            restrictedAreas = endpointConfig.retrieveFromEndpoint(RestrictedAreaDTO.class, "restricted-areas")
-                    .stream()
-                    .map(externalMapper::restrictedAreaDTOToRegion)
-                    .toList();
-        }
+        restrictedAreas = endpointConfig.retrieveFromEndpoint(RestrictedAreaDTO.class, "restricted-areas")
+                .stream()
+                .map(Region::new)
+                .toList();
     }
     public DeliveryPathDTO calcDeliveryPath(MedDispatchRec[] medDispatchRecs) {
         // Filter any drones which can't make all deliveries
