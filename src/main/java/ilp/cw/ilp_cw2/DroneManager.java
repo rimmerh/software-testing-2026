@@ -31,7 +31,7 @@ public class DroneManager {
         {
             // Pulls data from local test files
             drones = mapper.readValue(Paths.get("src/main/java/ilp/cw/ilp_cw2/testJson/drones.json").toFile(), new TypeReference<List<DroneDTO>>() {})
-                    .stream().map(externalMapper::mapDroneDTOToDrone).toList();
+                    .stream().map(Drone::new).toList();
             servicePoints = mapper.readValue(Paths.get("src/main/java/ilp/cw/ilp_cw2/testJson/servicePoints.json").toFile(), new TypeReference<List<ServicePointDTO>>() {})
                     .stream().map(externalMapper::servicePointDTOToServicePoint).toList();
             servicePointDrones = mapper.readValue(Paths.get("src/main/java/ilp/cw/ilp_cw2/testJson/servicePointDrones.json").toFile(), new TypeReference<List<ServicePointDrones>>() {})
@@ -48,7 +48,7 @@ public class DroneManager {
 
             drones = endpointConfig.retrieveFromEndpoint(DroneDTO.class, "/drones")
                     .stream()
-                    .map(externalMapper::mapDroneDTOToDrone)
+                    .map(Drone::new)
                     .toList();
 
             servicePoints = endpointConfig.retrieveFromEndpoint(ServicePointDTO.class, "/service-points")

@@ -40,21 +40,6 @@ public class Mapper {
             return 0;
         }
     }
-
-    public Drone mapDroneDTOToDrone(DroneDTO droneDTO)
-    {
-        return new Drone(
-                droneDTO.getName(),
-                droneDTO.getId(),
-                droneDTO.getCapability().getCooling(),
-                droneDTO.getCapability().getHeating(),
-                droneDTO.getCapability().getCapacity(),
-                droneDTO.getCapability().getMaxMoves(),
-                droneDTO.getCapability().getCostPerMove(),
-                droneDTO.getCapability().getCostInitial(),
-                droneDTO.getCapability().getCostFinal()
-        );
-    }
     public MedDispatchRec mapMedDispatchRecDTOToMedDispatchRec(MedDispatchRecDTO medDispatchRecDTO)
     {
         return new MedDispatchRec(medDispatchRecDTO);
