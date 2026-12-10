@@ -24,8 +24,8 @@ public class DroneManager {
     private List<ServicePoint> servicePoints;
     private ServicePointDrones[] servicePointDrones;
     private List<Region> restrictedAreas;
-    public DroneManager() throws IOException {
-        // Pulls data from pre-configured endpoint
+    public DroneManager() throws IOException { }
+    public void loadDataFromEndpoints() {
         EndpointConfig endpointConfig = new EndpointConfig();
 
         Path check = Paths.get("").resolve("testJson").resolve("drones.json");

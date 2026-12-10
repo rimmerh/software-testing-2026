@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class CalcDeliveryPathTests {
     private static final String ENDPOINT = "/api/v1/calcDeliveryPath";
-    private static final String TEST_JSON = "src/main/java/ilp/cw/ilp_cw2/testJson/";
+    private static final String TEST_JSON = "src/test/resources/testJson/";
     private static final long MAX_SEARCH_TIME_MS = 30000; // 30 seconds
     private static DroneManager droneManager;
     private long startTime;
@@ -45,11 +45,11 @@ public class CalcDeliveryPathTests {
 
         droneManager = new DroneManager();
         droneManager.setDrones(drones);
-        droneManager.setServicePoints(objectMapper.readValue(Paths.get("src/main/java/ilp/cw/ilp_cw2/testJson/servicePoints.json").toFile(), new TypeReference<List<ServicePointDTO>>() {})
+        droneManager.setServicePoints(objectMapper.readValue(Paths.get(TEST_JSON + "servicePoints.json").toFile(), new TypeReference<List<ServicePointDTO>>() {})
                 .stream().map(ServicePoint::new).toList());
-        droneManager.setServicePointDrones(objectMapper.readValue(Paths.get("src/main/java/ilp/cw/ilp_cw2/testJson/servicePointDrones.json").toFile(), new TypeReference<List<ServicePointDrones>>() {})
+        droneManager.setServicePointDrones(objectMapper.readValue(Paths.get(TEST_JSON + "servicePointDrones.json").toFile(), new TypeReference<List<ServicePointDrones>>() {})
                 .toArray(ServicePointDrones[]::new));
-        droneManager.setRestrictedAreas(objectMapper.readValue(Paths.get("src/main/java/ilp/cw/ilp_cw2/testJson/restrictedAreas.json").toFile(), new TypeReference<List<RestrictedAreaDTO>>() {})
+        droneManager.setRestrictedAreas(objectMapper.readValue(Paths.get(TEST_JSON + "restrictedAreas.json").toFile(), new TypeReference<List<RestrictedAreaDTO>>() {})
                 .stream().map(Region::new).toList());
     }
     private Drone[] loadDrones(String fileName) throws IOException {

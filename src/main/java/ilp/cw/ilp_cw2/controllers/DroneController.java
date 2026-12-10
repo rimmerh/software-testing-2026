@@ -23,6 +23,7 @@ public class DroneController {
     // droneManager has different values depending on whether the endpoint, or local test values are being used
     public DroneController(DroneManager droneManager) throws IOException {
         this.droneManager = droneManager;
+        this.droneManager.loadDataFromEndpoints();
     }
     public DroneManager getDroneManager() {return droneManager;}
 

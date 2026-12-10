@@ -40,7 +40,7 @@ public class LiveDroneQueryTests {
     private static final String QUERY_AS_PATH = API + "/queryAsPath/{attributeName}/{attributeValue}";
     private static final String QUERY = API + "/query";
     private static final String QUERY_AVAILABLE_DRONES = API + "/queryAvailableDrones";
-    private static final String TEST_JSON = "src/main/test/resources/testJson/";
+    private static final String TEST_JSON = "src/test/resources/testJson/";
 
     @Autowired private TestRestTemplate restTemplate;
 
