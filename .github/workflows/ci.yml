@@ -138,7 +138,7 @@ jobs:
           check "GET dronesWithCooling/true"          200 "$(status "$BASE_URL/dronesWithCooling/true")"
           check "GET dronesWithCooling/banana"        400 "$(status "$BASE_URL/dronesWithCooling/banana")"
           check "GET droneDetails/1"                  200 "$(status "$BASE_URL/droneDetails/1")"
-          check "GET droneDetails/9999"               404 "$(status "$BASE_URL/droneDetails/no-such-drone")"
+          check "GET droneDetails/9999"               404 "$(status "$BASE_URL/droneDetails/9999")"
           check "GET queryAsPath/id/1 returns [\"1\"]" '["1"]' "$(curl -s "$BASE_URL/queryAsPath/id/1" | jq -c .)"
 
           # POST endpoints, using the first dispatch from the local test data
