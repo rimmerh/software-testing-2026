@@ -1,0 +1,17 @@
+label,x,y,expected
+interior centre-ish,1,2,INSIDE
+interior right,2,2,INSIDE
+interior lower,1,1,INSIDE
+exterior above top edge,0,4,OUTSIDE
+exterior below bottom edge,4,0,OUTSIDE
+exterior beyond left edge,-1,0,OUTSIDE
+exterior beyond right edge,5,4,OUTSIDE
+exterior below origin,0,-1,OUTSIDE
+border edge origin to x5 y1,2.5,0.5,BORDER
+border edge x5 y1 to x3 y4,4,2.5,BORDER
+border edge x3 y4 to x-2 y2,0.5,3,BORDER
+border edge x-2 y2 to origin,-1,1,BORDER
+vertex x0 y0,0,0,BORDER
+vertex x5 y1,5,1,BORDER
+vertex x3 y4,3,4,BORDER
+vertex x-2 y2,-2,2,BORDER

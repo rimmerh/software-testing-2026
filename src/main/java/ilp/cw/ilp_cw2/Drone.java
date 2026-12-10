@@ -29,6 +29,19 @@ public class Drone {
         this.costInitial = costInitial;
         this.costFinal = costFinal;
     }
+
+    public Drone(DroneDTO dto)
+    {
+        this.name = dto.getName();
+        this.id = dto.getId();
+        this.cooling = dto.getCapability().getCooling();
+        this.heating = dto.getCapability().getHeating();
+        this.capacity = dto.getCapability().getCapacity();
+        this.maxMoves = dto.getCapability().getMaxMoves();
+        this.costPerMove = dto.getCapability().getCostPerMove();
+        this.costInitial = dto.getCapability().getCostInitial();
+        this.costFinal = dto.getCapability().getCostFinal();
+    }
     public BigDecimal costToTarget(Position start, Position end)
     {
         BigDecimal distance = start.distanceTo(end);
