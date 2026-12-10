@@ -48,9 +48,9 @@ public class Line {
         boolean intersects;
 
         // First case is special:
-        // If the lines are collinear and overlapping, we do not count this as an intersection for ray casting
+        // If the lines are collinear and overlapping, we wouldn't usually count this, but the updated region method makes it ok
 
-        if (o1 == 0 && o2 == 0 && pointOnSegment(q1, q2, p1) && pointOnSegment(q1, q2, p2)) { intersects = false;}
+        if (o1 == 0 && o2 == 0 && pointOnSegment(q1, q2, p1) && pointOnSegment(q1, q2, p2)) { intersects = true;}
 
         // General case
         else if (o1 != o2 && o3 != o4) { intersects = true;}
