@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.*;
         properties = "drone.use-test-data=true")
 public class LiveCalcDeliveryPathTests {
     private static final String ENDPOINT = "/api/v1/calcDeliveryPath";
-    private static final String TEST_JSON = "src/main/java/ilp/cw/ilp_cw2/testJson/";
+    private static final String TEST_JSON = "/src/test/resources/testJson/";
     private static final long MAX_SEARCH_TIME_MS = 30000; // 30 seconds
 
     @Autowired private TestRestTemplate restTemplate;
