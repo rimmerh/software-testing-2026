@@ -38,17 +38,20 @@ public class Region {
 
     public boolean isRegionComplete()
     {
-        Position start = Arrays.stream(this.vertices).toList().getFirst();
-        Position end = Arrays.stream(this.vertices).toList().getLast();
+        // Avoids counting single-vertex shapes as complete
+        if (this.vertices.length < 2) {
+            return false;
+        }
+        else {
+            Position start = Arrays.stream(this.vertices).toList().getFirst();
+            Position end = Arrays.stream(this.vertices).toList().getLast();
 
-        return (start.matches(end));
+            return (start.matches(end));
+        }
     }
 
     public boolean containsPosition(Position p)
     {
-        // Latitude = y
-        // Longitude = x
-
         BigDecimal maxLng = BigDecimal.ZERO;
         Line[] lines = new Line[vertices.length - 1];
 
@@ -56,14 +59,6 @@ public class Region {
             if (vertices[i].getLng().compareTo(maxLng) == 1) {maxLng = vertices[i].getLng();}
             lines[i] = new Line(vertices[i], vertices[i + 1]);
         }
-
-        Position endOfRay = new Position(maxLng.add(BigDecimal.ONE), p.getLat());
-        Line ray = new Line(p, endOfRay);
-
-        // Ray casting method for checking if the region contains the position
-        // Even number of intersections = outside
-        // Odd number of intersections = inside
-
         // First check for a borderline case
         // If the position is examined to be on any of the region's edges, we count this as inside
 
@@ -79,13 +74,23 @@ public class Region {
             }
         }
 
-        // Otherwise, ray casting is used
+        boolean inside = false;
+        BigDecimal px = p.getLng(), py = p.getLat();
 
-        int intersections = 0;
-        for (Line l: lines) {
-            if (l.intersectsWithLine(ray)) {intersections++;}
+        for (Line l : lines) {
+            Position a = l.getPosition1(), b = l.getPosition2();
+
+            boolean aAbove = a.getLat().compareTo(py) > 0;
+            boolean bAbove = b.getLat().compareTo(py) > 0;
+            if (aAbove == bAbove) continue;   // edge doesn't straddle the ray (horizontal edges land here too)
+
+            BigDecimal cross = b.getLng().subtract(a.getLng()).multiply(py.subtract(a.getLat()))
+                    .subtract(px.subtract(a.getLng()).multiply(b.getLat().subtract(a.getLat())));
+
+            if ((cross.signum() > 0) == bAbove) {
+                inside = !inside;
+            }
         }
-
-        return intersections % 2 == 1;
+        return inside;
     }
 }

@@ -1,0 +1,17 @@
+label,x,y,expected
+interior centre,2,2,INSIDE
+interior near bottom-left,0.5,0.5,INSIDE
+interior near top-right,3.5,3.5,INSIDE
+exterior left,-1,2,OUTSIDE
+exterior right,5,2,OUTSIDE
+exterior below,2,-1,OUTSIDE
+exterior above,2,5,OUTSIDE
+exterior diagonal,5,5,OUTSIDE
+border bottom edge,2,0,BORDER
+border right edge,4,2,BORDER
+border top edge,2,4,BORDER
+border left edge,0,2,BORDER
+vertex x0 y0,0,0,BORDER
+vertex x4 y0,4,0,BORDER
+vertex x4 y4,4,4,BORDER
+vertex x0 y4,0,4,BORDER

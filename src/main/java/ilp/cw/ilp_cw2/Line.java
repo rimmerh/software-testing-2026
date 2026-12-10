@@ -52,14 +52,16 @@ public class Line {
 
         if (o1 == 0 && o2 == 0 && pointOnSegment(q1, q2, p1) && pointOnSegment(q1, q2, p2)) { intersects = true;}
 
-        // General case
-        else if (o1 != o2 && o3 != o4) { intersects = true;}
-
         // Special point-on-line cases
         else if (o1 == 0 && pointOnSegment(p1, p2, q1)) {intersects = true;}
         else if (o2 == 0 && pointOnSegment(p1, p2, q2)) {intersects = true;}
         else if (o3 == 0 && pointOnSegment(q1, q2, p1)) {intersects = true;}
         else if (o4 == 0 && pointOnSegment(q1, q2, p2)) {intersects = true;}
+
+        // General case
+        else if (o1 != o2 && o3 != o4) { intersects = true;}
+
+
         else {intersects = false;}
         
         return intersects;
