@@ -21,24 +21,25 @@ public class DroneController {
     private final DroneManager droneManager;
 
     // droneManager has different values depending on whether the endpoint, or local test values are being used
-    public DroneController() throws IOException {
-        droneManager = new DroneManager(mapper, false);
-    }
-    public DroneController(Boolean testing) throws IOException{
-        droneManager = new DroneManager(mapper, testing);
+    public DroneController(DroneManager droneManager) throws IOException {
+        this.droneManager = droneManager;
     }
     public DroneManager getDroneManager() {return droneManager;}
 
     @GetMapping("/dronesWithCooling/{state}")
-    public ResponseEntity<List<Drone>> dronesWithCooling(@PathVariable Boolean state)
+    public ResponseEntity<List<String>> dronesWithCooling(@PathVariable Boolean state)
     {
-        List<Drone> correctDrones = droneManager.getDrones().stream().filter(d -> d.getCooling() == state).toList();
-        return ResponseEntity.ok(correctDrones);
+        // This is a strange case because by default, "cooling = false" means that cooling isn't a requirement
+        // So, drones that have cooling can still take the job, they just won't put the package in the cooled compartment
+        // This means that we can't rely on the query+predicate system, so we need to filter directly using another method
+
+        return ResponseEntity.ok(droneManager.getDronesWithCooling(state));
     }
     @GetMapping("/droneDetails/{id}")
     public ResponseEntity<Drone> droneDetails(@PathVariable String id)
     {
-        List<Drone> matching = droneManager.getDrones().stream().filter(d -> Objects.equals(d.getId(), id)).toList();
+        Query query = new Query("id", "=", id);
+        List<Drone> matching = droneManager.makeDroneQuery(query);
         if (matching.isEmpty())
         {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
@@ -52,18 +53,19 @@ public class DroneController {
     public ResponseEntity<List<String>> queryAsPath(@PathVariable String attributeName, @PathVariable String attributeValue)
     {
         // Creates a custom query based on the path variables
-        // Filters the drones available under droneManager based on the query
+        // Passes query to same DroneManager
+
         Query query = new Query(attributeName, "=", attributeValue);
-        return ResponseEntity.ok(droneManager.getDrones().stream().filter(query.getPredicate()).map(Drone::getId).toList());
+        return ResponseEntity.ok(droneManager.makeDroneIDQuery(query));
     }
     @PostMapping("/query")
     public ResponseEntity<List<String>> query(@RequestBody Query[] queries)
     {
-        // Takes all the queries, converts them into predicates, then uses .reduce() to chain all the predicates together using AND
-        // Filters droneManager's drones by this combined predicate
-        List<Predicate<Drone>> predicates = Arrays.stream(queries).map(Query::getPredicate).toList();
-        return ResponseEntity.ok(droneManager.getDrones().stream().filter(predicates.stream()
-                .reduce(x -> true, Predicate::and)).map(Drone::getId).toList());
+        // Takes all the queries, converts them into stream, passes them to DroneManager using overloaded method
+        // Retrieves IDs on output
+
+        Stream<Query> queryStream = Arrays.stream(queries);
+        return ResponseEntity.ok(droneManager.makeDroneIDQuery(queryStream));
     }
     @PostMapping("/queryAvailableDrones")
     public ResponseEntity<List<String>> queryAvailableDrones(@RequestBody MedDispatchRecDTO[] medDispatchRecDTOs)
