@@ -25,9 +25,9 @@ public class DistanceController {
 
 
     @PostMapping("/api/v1/distanceTo")
-    public ResponseEntity<?> distanceTo(@Valid @RequestBody DistanceToDTO dto){
+    public ResponseEntity<String> distanceTo(@Valid @RequestBody DistanceToDTO dto){
         try {
-            return new ResponseEntity<>(mapper.mapDistanceTo(dto), HttpStatus.OK);
+            return new ResponseEntity<>(mapper.mapDistanceTo(dto).toPlainString(), HttpStatus.OK);
         } catch (IllegalArgumentException e) {
             return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
         }

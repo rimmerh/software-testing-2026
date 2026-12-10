@@ -24,7 +24,7 @@ public class LiveDistanceToTests {
 
     @Autowired
     private TestRestTemplate rest;
-
+    private static final String ENDPOINT = "/api/v1/distanceTo";
     private static final long SEED = 987654321L;
     // distanceTo rounds to 10 significant digits; allow a hair more for JSON round-trip
     private static final MathContext MC = new MathContext(10);
@@ -79,22 +79,20 @@ public class LiveDistanceToTests {
     private BigDecimal callEndpoint(Position a, Position b) {
         // Adjust DTO/URL to match your controller's actual contract
         var body = new DistanceToDTO(a, b);
-        ResponseEntity<BigDecimal> resp =
-                rest.postForEntity("/distanceTo", body, BigDecimal.class);
+        ResponseEntity<String> resp =
+                rest.postForEntity(ENDPOINT, body, String.class);
 
         assertEquals(HttpStatus.OK, resp.getStatusCode(), "endpoint should return 200");
         assertNotNull(resp.getBody(), "endpoint should return a body");
         assertNotNull(resp.getBody(), "distance should be present");
-        return resp.getBody();
+        return new BigDecimal(resp.getBody().trim());
     }
 
     // ---------- The test ----------
 
     @ParameterizedTest(name = "[{index}] {3} — a={4} b={5}")
     @MethodSource("randomDistancePairs")
-    void endpointMatchesInternalDistanceTo(
-            Position a, Position b, BigDecimal expected, String label,
-            String aStr, String bStr) {
+    void endpointMatchesInternalDistanceTo(Position a, Position b, BigDecimal expected, String label, String aStr, String bStr) {
 
         BigDecimal actual = callEndpoint(a, b);
 
