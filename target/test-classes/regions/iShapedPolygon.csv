@@ -1,0 +1,42 @@
+label,x,y,expected
+interior bottom bar left,1,1,INSIDE
+interior bottom bar centre,3,1,INSIDE
+interior bottom bar right,5,1,INSIDE
+interior stem lower,3,3,INSIDE
+interior stem middle,3,4,INSIDE
+interior stem bar junction low,3,2,INSIDE
+interior stem bar junction high,3,6,INSIDE
+interior top bar left,1,7,INSIDE
+interior top bar centre,3,7,INSIDE
+interior top bar right,5,7,INSIDE
+concave left notch lower,1,3,OUTSIDE
+concave left notch middle,1,4,OUTSIDE
+concave left notch upper,1,5,OUTSIDE
+concave right notch lower,5,3,OUTSIDE
+concave right notch middle,5,4,OUTSIDE
+concave right notch upper,5,5,OUTSIDE
+exterior far left,-1,4,OUTSIDE
+exterior far right,7,4,OUTSIDE
+exterior below,3,-1,OUTSIDE
+exterior above,3,9,OUTSIDE
+exterior diagonal,-1,-1,OUTSIDE
+border bottom edge,3,0,BORDER
+border top edge,3,8,BORDER
+border bottom bar left end,0,1,BORDER
+border bottom bar right end,6,1,BORDER
+border top bar left end,0,7,BORDER
+border top bar right end,6,7,BORDER
+border left notch floor,1,2,BORDER
+border right notch floor,5,2,BORDER
+border left notch ceiling,1,6,BORDER
+border right notch ceiling,5,6,BORDER
+border stem left side,2,4,BORDER
+border stem right side,4,4,BORDER
+reflex vertex x2 y2,2,2,BORDER
+reflex vertex x4 y2,4,2,BORDER
+reflex vertex x2 y6,2,6,BORDER
+reflex vertex x4 y6,4,6,BORDER
+vertex x0 y0,0,0,BORDER
+vertex x6 y0,6,0,BORDER
+vertex x6 y8,6,8,BORDER
+vertex x0 y8,0,8,BORDER
