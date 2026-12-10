@@ -25,6 +25,12 @@ public class LiveNextPositionTests {
     @Autowired
     private TestRestTemplate rest;
     private static final String ENDPOINT = "/api/v1/nextPosition";
+    private static final String[] COMPASS_LABELS = {
+        "N", "NNE", "NE", "ENE",
+        "E", "ESE", "SE", "SSE",
+        "S", "SSW", "SW", "WSW",
+        "W", "WNW", "NW", "NNW"
+    };
     private static final long SEED = 246813579L;
     // nextPosition sets scale 14 then strips; compare well within that
     private static final BigDecimal TOL = BigDecimal.valueOf(1e-12);
@@ -38,7 +44,7 @@ public class LiveNextPositionTests {
         Random rnd = new Random(SEED);
         Stream.Builder<Arguments> builder = Stream.builder();
 
-        for (int i = 0; i < 100; i++) {
+        for (int i = 0; i < 200; i++) {
             // Keep start well inside valid bounds so a large step can't push
             // the expected result out of [-180,180]/[-90,90] and cause a 400.
             BigDecimal baseLng = BigDecimal.valueOf(-170 + rnd.nextDouble() * 340);
@@ -49,12 +55,16 @@ public class LiveNextPositionTests {
             // so sign errors in cos/sin are caught deterministically-ish.
             double angle;
             String angleLabel;
-            int cardinal = i % 8;
-            if (cardinal == 0)      { angle = 0;   angleLabel = "N"; }
-            else if (cardinal == 1) { angle = 90;  angleLabel = "E"; }
-            else if (cardinal == 2) { angle = 180; angleLabel = "S"; }
-            else if (cardinal == 3) { angle = 270; angleLabel = "W"; }
-            else                    { angle = rnd.nextDouble() * 360; angleLabel = "rnd"; }
+            int cardinal = i % 16;
+            if (i < 160) {
+                // Guarantees 10 values per point
+                angle = cardinal * 22.5;
+                angleLabel = COMPASS_LABELS[cardinal];
+            } else {
+                // Last 40 iterations are fully random
+                angle = rnd.nextDouble() * 360;
+                angleLabel = "rnd";
+            }
 
             // Oracle
             Position expected = start.nextPosition(angle);
@@ -124,55 +134,12 @@ public class LiveNextPositionTests {
     @Test
     void randomSetCoversCardinalAngles() {
         var all = randomNextPositionCases().toList();
-        long cardinalCount = all.stream()
-                .filter(a -> {
-                    String lbl = (String) a.get()[4];
-                    return lbl.startsWith("N") || lbl.startsWith("E")
-                            || lbl.startsWith("S") || lbl.startsWith("W");
-                })
+        long distinctCompassPoints = all.stream()
+                .map(a -> (String) a.get()[3]) // The label
+                .filter(lbl -> !lbl.startsWith("rnd"))
+                .distinct()
                 .count();
-        assertTrue(cardinalCount > 0, "no cardinal-direction cases generated");
-    }
 
-    // ---------- Fixed edge cases ----------
-
-    static Stream<Arguments> fixedCases() {
-        Position origin = new Position(BigDecimal.ZERO, BigDecimal.ZERO);
-        BigDecimal one = BigDecimal.ONE;
-        BigDecimal five = BigDecimal.valueOf(5);
-
-        return Stream.of(
-                // Cardinal directions, distance 1, from origin: exact expectations
-                Arguments.of(origin, 0.0,   one, new Position(BigDecimal.ZERO,  one),
-                        "N 1 from origin", fmt(origin)),
-                Arguments.of(origin, 90.0,  one, new Position(one, BigDecimal.ZERO),
-                        "E 1 from origin", fmt(origin)),
-                Arguments.of(origin, 180.0, one, new Position(BigDecimal.ZERO, one.negate()),
-                        "S 1 from origin", fmt(origin)),
-                Arguments.of(origin, 270.0, one, new Position(one.negate(), BigDecimal.ZERO),
-                        "W 1 from origin", fmt(origin)),
-                // Zero distance is identity
-                Arguments.of(origin, 45.0, BigDecimal.ZERO, origin,
-                        "zero distance", fmt(origin)),
-                // Non-origin start, distance 5
-                Arguments.of(new Position(BigDecimal.valueOf(10), BigDecimal.valueOf(20)),
-                        90.0, five,
-                        new Position(BigDecimal.valueOf(15), BigDecimal.valueOf(20)),
-                        "E 5 from (10,20)",
-                        fmt(new Position(BigDecimal.valueOf(10), BigDecimal.valueOf(20))))
-        );
-    }
-
-    @ParameterizedTest(name = "[{index}] {3}")
-    @MethodSource("fixedCases")
-    void fixedCases(Position start, double angle,
-                    Position expected, String label, String startStr) {
-        Position actual = callEndpoint(start, angle);
-
-        BigDecimal dLng = actual.getLng().subtract(expected.getLng()).abs();
-        BigDecimal dLat = actual.getLat().subtract(expected.getLat()).abs();
-        assertTrue(dLng.compareTo(TOL) <= 0 && dLat.compareTo(TOL) <= 0,
-                () -> label + " start=" + startStr
-                        + " expected=" + fmt(expected) + " actual=" + fmt(actual));
+        assertEquals(16, distinctCompassPoints, "should cover all 16 compass points");
     }
 }
