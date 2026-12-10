@@ -76,4 +76,9 @@ public class Position {
     {
         return (p.getLng().compareTo(this.lng) == 0) && (p.getLat().compareTo(this.lat) == 0);
     }
+
+    @Override
+    public String toString(){
+        return "(" + lng + ", " + lat + ")";
+    }
 }
