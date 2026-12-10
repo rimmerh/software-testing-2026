@@ -1,5 +1,8 @@
 package ilp.cw.ilp_cw2;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Arrays;
@@ -18,9 +21,9 @@ public class Drone {
 
     // Default constructor - needed for Jackson deserialiser
     public Drone() {}
-    public Drone(String name, String id, Boolean cooling, Boolean heating, Double capacity, int maxMoves, Double costPerMove, Double costInitial, Double costFinal) {
+    public Drone(String name, int id, Boolean cooling, Boolean heating, Double capacity, int maxMoves, Double costPerMove, Double costInitial, Double costFinal) {
         this.name = name;
-        this.id = id;
+        this.id = String.valueOf(id);
         this.cooling = cooling;
         this.heating = heating;
         this.capacity = capacity;
@@ -33,14 +36,14 @@ public class Drone {
     public Drone(DroneDTO dto)
     {
         this.name = dto.getName();
-        this.id = dto.getId();
-        this.cooling = dto.getCapability().getCooling();
-        this.heating = dto.getCapability().getHeating();
-        this.capacity = dto.getCapability().getCapacity();
-        this.maxMoves = dto.getCapability().getMaxMoves();
-        this.costPerMove = dto.getCapability().getCostPerMove();
-        this.costInitial = dto.getCapability().getCostInitial();
-        this.costFinal = dto.getCapability().getCostFinal();
+        this.id = String.valueOf(dto.getId());
+        this.cooling = dto.getCooling();
+        this.heating = dto.getHeating();
+        this.capacity = dto.getCapacity();
+        this.maxMoves = dto.getMaxMoves();
+        this.costPerMove = dto.getCostPerMove();
+        this.costInitial = dto.getCostInitial();
+        this.costFinal = dto.getCostFinal();
     }
     public BigDecimal costToTarget(Position start, Position end)
     {
