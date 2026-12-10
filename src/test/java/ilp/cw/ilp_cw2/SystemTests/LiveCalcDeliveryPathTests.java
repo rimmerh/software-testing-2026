@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import ilp.cw.ilp_cw2.*;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -12,11 +13,13 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import java.io.IOException;
+import java.lang.reflect.Array;
 import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -27,9 +30,11 @@ import static org.junit.jupiter.api.Assertions.*;
 public class LiveCalcDeliveryPathTests {
     private static final String ENDPOINT = "/api/v1/calcDeliveryPath";
     private static final String TEST_JSON = "src/main/java/ilp/cw/ilp_cw2/testJson/";
+    private static final long MAX_SEARCH_TIME_MS = 30000; // 30 seconds
 
     @Autowired private TestRestTemplate restTemplate;
     @Autowired private DroneManager droneManager;   // same instance the running app uses
+    private long startTime;
 
     private final ObjectMapper objectMapper = new ObjectMapper().registerModule(new JavaTimeModule());
     private final Mapper mapper = new Mapper();
@@ -54,22 +59,34 @@ public class LiveCalcDeliveryPathTests {
         assertNotNull(response.getBody());
         return response.getBody();
     }
+    @BeforeEach
+    void startTimer()
+    {
+        startTime = System.nanoTime();
+    }
 
     @Test
     void singleDeliveryTest() {
         MedDispatchRecDTO[] request = Arrays.stream(medDispatchRecs).limit(1).toArray(MedDispatchRecDTO[]::new);
-        assertTrue(validateDelivery(calcDeliveryPath(request), medDispatchRecs));
+        DeliveryPathDTO response = calcDeliveryPath(request);
+        assertTrue(validateDeliveryExecutionTime());
+        assertTrue(validateDelivery(response, medDispatchRecs));
     }
 
     @Test
     void multiDeliveryTest() {
         MedDispatchRecDTO[] request = Arrays.stream(medDispatchRecs).limit(3).toArray(MedDispatchRecDTO[]::new);
-        assertTrue(validateDelivery(calcDeliveryPath(request), medDispatchRecs));
+        DeliveryPathDTO response = calcDeliveryPath(request);
+        assertTrue(validateDeliveryExecutionTime());
+        assertTrue(validateDelivery(response, medDispatchRecs));
     }
 
     @Test
     void multipleDroneDeliveryTest() {
-        assertTrue(validateDelivery(calcDeliveryPath(multiDroneMedDispatchRecs), multiDroneMedDispatchRecs));
+        MedDispatchRecDTO[] request = Arrays.stream(multiDroneMedDispatchRecs).toArray(MedDispatchRecDTO[]::new);
+        DeliveryPathDTO response = calcDeliveryPath(request);
+        assertTrue(validateDeliveryExecutionTime());
+        assertTrue(validateDelivery(response, multiDroneMedDispatchRecs));
     }
 
     @Test
@@ -80,6 +97,7 @@ public class LiveCalcDeliveryPathTests {
         };
 
         DeliveryPathDTO result = calcDeliveryPath(impossibleRequest);   // one call, not three
+        assertTrue(validateDeliveryExecutionTime());
         assertEquals(0, result.getTotalCost());
         assertEquals(0, result.getTotalMoves());
         assertEquals(0, result.getDronePaths().length);
@@ -89,6 +107,7 @@ public class LiveCalcDeliveryPathTests {
     void restrictedAreaTest() throws IOException {
         MedDispatchRecDTO[] request = load("acrossRestrictedArea.json");
         DeliveryPathDTO result = calcDeliveryPath(request);
+        assertTrue(validateDeliveryExecutionTime());
 
         assertTrue(validateDelivery(result, request));
         assertTrue(Arrays.stream(result.getDronePaths())
@@ -119,13 +138,20 @@ public class LiveCalcDeliveryPathTests {
                 boolean startCheck = startCheck(flightPathAsList, deliveryPositions, servicePoint);
                 boolean endCheck = endCheck(flightPathAsList, deliveryPositions, servicePoint);
                 boolean hoverCheck = hoverCheck(flightPathAsList, deliveryPositions, servicePoint);
+                boolean legalFlightPathCheck = legalFlightPath(flightPathAsList);
 
-                if (!(startCheck && endCheck && hoverCheck)) {
+                if (!(startCheck && endCheck && hoverCheck && legalFlightPathCheck)) {
                     return false;
                 }
             }
         }
         return true;
+    }
+    private boolean validateDeliveryExecutionTime()
+    {
+        long endTime = System.nanoTime();
+        long execTimeMs = (endTime - startTime) / 1000000;
+        return (execTimeMs <= MAX_SEARCH_TIME_MS);
     }
 
     // Does every flightPath start at either the service point or a previous delivery location?
@@ -155,5 +181,12 @@ public class LiveCalcDeliveryPathTests {
 
         return flightPathAsList.getLast().isCloseTo(servicePoint)
                 || (repeats.length == 1 && deliveryPositions.stream().anyMatch(p -> p.matches(repeats[0])));
+    }
+    private boolean legalFlightPath(List<Position> flightPathAsList)
+    {
+        return flightPathAsList.stream()
+                .allMatch(p-> droneManager.getRestrictedAreas()
+                        .stream()
+                        .noneMatch(r -> r.containsPosition(p)));
     }
 }
