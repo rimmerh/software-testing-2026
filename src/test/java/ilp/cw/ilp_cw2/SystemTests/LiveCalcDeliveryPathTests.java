@@ -19,6 +19,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -137,8 +138,9 @@ public class LiveCalcDeliveryPathTests {
                 boolean startCheck = startCheck(flightPathAsList, deliveryPositions, servicePoint);
                 boolean endCheck = endCheck(flightPathAsList, deliveryPositions, servicePoint);
                 boolean hoverCheck = hoverCheck(flightPathAsList, deliveryPositions, servicePoint);
+                boolean legalFlightPathCheck = legalFlightPath(flightPathAsList);
 
-                if (!(startCheck && endCheck && hoverCheck)) {
+                if (!(startCheck && endCheck && hoverCheck && legalFlightPathCheck)) {
                     return false;
                 }
             }
@@ -179,5 +181,12 @@ public class LiveCalcDeliveryPathTests {
 
         return flightPathAsList.getLast().isCloseTo(servicePoint)
                 || (repeats.length == 1 && deliveryPositions.stream().anyMatch(p -> p.matches(repeats[0])));
+    }
+    private boolean legalFlightPath(List<Position> flightPathAsList)
+    {
+        return flightPathAsList.stream()
+                .allMatch(p-> droneManager.getRestrictedAreas()
+                        .stream()
+                        .noneMatch(r -> r.containsPosition(p)));
     }
 }
