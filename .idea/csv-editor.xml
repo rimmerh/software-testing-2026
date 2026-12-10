@@ -4,6 +4,28 @@
     <option name="attributeMap">
       <map>
         <entry key="\src\test\resources\lines.csv">
+        <entry key="C:\Users\harry\Downloads\droneQueryPairwise.csv">
+          <value>
+            <Attribute>
+              <option name="separator" value="," />
+            </Attribute>
+          </value>
+        </entry>
+        <entry key="C:\Users\harry\Downloads\droneQueryPairwiseLegal.csv">
+          <value>
+            <Attribute>
+              <option name="separator" value="," />
+            </Attribute>
+          </value>
+        </entry>
+        <entry key="C:\Users\harry\Downloads\droneQuerySingle.csv">
+          <value>
+            <Attribute>
+              <option name="separator" value="," />
+            </Attribute>
+          </value>
+        </entry>
+        <entry key="\src\test\resources\compassDirections.csv">
           <value>
             <Attribute>
               <option name="separator" value="," />

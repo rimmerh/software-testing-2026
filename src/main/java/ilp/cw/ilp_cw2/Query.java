@@ -63,4 +63,20 @@ public class Query {
         else if (o.equals(">")) { return a > v;}
         else { return a == v;}
     }
+
+    public String getAttribute() {
+        return attribute;
+    }
+
+    public void setAttribute(String attribute) {
+        this.attribute = attribute;
+    }
+
+    public String getValue() {
+        return value;
+    }
+
+    public void setValue(String value) {
+        this.value = value;
+    }
 }

@@ -31,6 +31,7 @@ public class Position {
         this.lng = location.getLng();
         this.lat = location.getLat();
     }
+    public Position () {}
 
     // Getters and setters
     public BigDecimal getLng() {

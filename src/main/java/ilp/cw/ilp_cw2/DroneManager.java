@@ -16,6 +16,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static java.util.Arrays.stream;
+import static java.util.stream.Collectors.toList;
 
 public class DroneManager {
 
@@ -300,6 +301,48 @@ public class DroneManager {
         return availableDrones.stream()
                 .filter(d -> stream(medDispatchRecs).filter(mdr -> mdr.getMaxCost() > 0).allMatch(mdr -> evaluateCostForJourney(d, getServicePointForDrone(d), mdr.getDeliveryPosition()) < mdr.getMaxCost()))
                 .toList();
+    }
+    // Version used for most endpoints (except droneDetails), returns IDs
+    // Overloaded methods for single / multiple queries
+    public List<String> makeDroneIDQuery(Query query)
+    {
+        return drones.stream()
+                .filter(query.getPredicate())
+                .map(Drone::getId)
+                .toList();
+    }
+    public List<String> makeDroneIDQuery(Stream<Query> queries)
+    {
+        return drones.stream()
+                .filter(queries
+                        .map(Query::getPredicate)
+                        .reduce(x -> true, Predicate::and))
+                .map(Drone::getId)
+                .toList();
+    }
+    // Version used internally, returns drone objects
+    // Same overloads
+    public List<Drone> makeDroneQuery(Query query)
+    {
+        return drones.stream()
+                .filter(query.getPredicate())
+                .toList();
+    }
+    public List<Drone> makeDroneQuery(Stream<Query> queries)
+    {
+        return drones.stream()
+                .filter(queries
+                        .map(Query::getPredicate)
+                        .reduce(x -> true, Predicate::and))
+                .toList();
+    }
+    public List<String> getDronesWithCooling(Boolean state)
+    {
+        return drones
+                .stream()
+                .filter(d -> d.getCooling() == state)
+                .map(Drone::getId)
+            .toList();
     }
 
     private double evaluateCostForJourney(Drone drone, Position start, Position end)
