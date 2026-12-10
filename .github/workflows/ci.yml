@@ -72,3 +72,119 @@ jobs:
         with:
           name: full-test-reports
           path: target/surefire-reports/
+
+  # Runs on PR into main: builds the real jar, starts it, smoke tests it over HTTP, then shuts it down.
+  # Complements full-test, which tests inside the JUnit process rather than the packaged application.
+  api-smoke-test:
+    if: github.event_name == 'pull_request' || github.ref_name == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PORT: 8080
+      BASE_URL: http://localhost:8080/api/v1
+      TEST_JSON: src/main/java/ilp/cw/ilp_cw2/testJson
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      # ---- Setup ----
+      - name: Build jar
+        run: mvn --batch-mode package -DskipTests
+
+      - name: Start API (local test data)
+        run: |
+          nohup java -jar target/*.jar \
+            --server.port="$PORT" \
+            --drone.use-test-data=true > app.log 2>&1 &
+          echo $! > app.pid
+
+      - name: Wait for API to be ready
+        run: |
+          for i in $(seq 1 60); do
+            if curl -sf "$BASE_URL/dronesWithCooling/true" > /dev/null; then
+              echo "API ready after ${i}s"
+              exit 0
+            fi
+            if ! kill -0 "$(cat app.pid)" 2>/dev/null; then
+              echo "Application exited during startup:"
+              cat app.log
+              exit 1
+            fi
+            sleep 1
+          done
+          echo "Timed out waiting for the API:"
+          cat app.log
+          exit 1
+
+      # ---- Test ----
+      - name: Run API smoke tests
+        run: |
+          fail=0
+          check() {   # name, expected, actual
+            if [ "$2" = "$3" ]; then echo "PASS  $1"; else echo "FAIL  $1 (expected $2, got $3)"; fail=1; fi
+          }
+          status() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
+          json_post() {   # url, body, output file -> prints status code
+            curl -s -o "$3" -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d "$2" "$1"
+          }
+
+          # GET endpoints, including error paths
+          check "GET dronesWithCooling/true"          200 "$(status "$BASE_URL/dronesWithCooling/true")"
+          check "GET dronesWithCooling/banana"        400 "$(status "$BASE_URL/dronesWithCooling/banana")"
+          check "GET droneDetails/1"                  200 "$(status "$BASE_URL/droneDetails/1")"
+          check "GET droneDetails/9999"               404 "$(status "$BASE_URL/droneDetails/9999")"
+          check "GET queryAsPath/id/1 returns [\"1\"]" '["1"]' "$(curl -s "$BASE_URL/queryAsPath/id/1" | jq -c .)"
+
+          # POST endpoints, using the first dispatch from the local test data
+          first=$(jq -c '.[0:1]' "$TEST_JSON/medDispatchRec.json")
+
+          check "POST queryAvailableDrones" 200 "$(json_post "$BASE_URL/queryAvailableDrones" "$first" available.json)"
+          jq -e 'type == "array" and length > 0' available.json > /dev/null \
+            || { echo "FAIL  queryAvailableDrones returned no drones"; fail=1; }
+
+          check "POST calcDeliveryPath" 200 "$(json_post "$BASE_URL/calcDeliveryPath" "$first" path.json)"
+          jq -e 'has("dronePaths")' path.json > /dev/null \
+            || { echo "FAIL  calcDeliveryPath response has no dronePaths"; fail=1; }
+
+          check "POST calcDeliveryPathAsGeoJson" 200 "$(json_post "$BASE_URL/calcDeliveryPathAsGeoJson" "$first" geojson.json)"
+          jq -e '.type == "Feature" and .geometry.type == "LineString" and (.geometry.coordinates | length > 0)' geojson.json > /dev/null \
+            || { echo "FAIL  GeoJSON is not a non-empty LineString feature"; fail=1; }
+
+          exit $fail
+
+      # ---- Teardown (always runs, even if earlier steps failed) ----
+      - name: Stop API
+        if: always()
+        run: |
+          if [ -f app.pid ] && kill -0 "$(cat app.pid)" 2>/dev/null; then
+            kill "$(cat app.pid)"                       # graceful shutdown (SIGTERM)
+            for i in $(seq 1 15); do
+              kill -0 "$(cat app.pid)" 2>/dev/null || { echo "API stopped after ${i}s"; break; }
+              sleep 1
+            done
+            kill -0 "$(cat app.pid)" 2>/dev/null && { echo "Still running, forcing stop"; kill -9 "$(cat app.pid)"; } || true
+          else
+            echo "API was not running"
+          fi
+
+      - name: Verify API is down
+        if: always()
+        run: |
+          if curl -s -o /dev/null "$BASE_URL/dronesWithCooling/true"; then
+            echo "API is still responding after teardown"
+            exit 1
+          fi
+          echo "API is down"
+
+      - name: Upload application log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-smoke-test-log
+          path: app.log
