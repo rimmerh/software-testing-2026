@@ -1,0 +1,18 @@
+label,      angle, expectedLng, expectedLat
+north0,     0,     0,           0.00015
+northNorthEast,22.5,  0.000057403, 0.000138582
+northEast,  45,    0.000106,    0.000106
+eastNorthEast,67.5,  0.000138582, 0.000057403
+east,       90,    0.00015,     0
+eastSouthEast,112.5, 0.000138582, -0.000057403
+southEast,  135,   0.000106,    -0.000106
+southSouthEast,157.5, 0.000057403, -0.000138582
+south,      180,   0,           -0.00015
+southSouthWest,202.5, -0.000057403,-0.000138582
+southWest,  225,   -0.000106,   -0.000106
+westSouthWest,247.5, -0.000138582,-0.000057403
+west,       270,   -0.00015,    0
+westNorthWest,292.5, -0.000138582,0.000057403
+northWest,  315,   -0.000106,   0.000106
+northNorthWest,337.5, -0.000057403,0.000138582
+north360,   360,   0,           0.00015
