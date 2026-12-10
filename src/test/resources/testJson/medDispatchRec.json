@@ -1,0 +1,50 @@
+[
+  {
+    "id": 1,
+    "date": "2025-01-02",
+    "time": "12:00",
+    "requirements": {
+      "capacity": 4.0
+    },
+    "delivery": {
+      "lng": -3.280,
+      "lat": 55.941
+    }
+  },
+  {
+    "id": 2,
+    "date": "2025-01-02",
+    "time": "12:00",
+    "requirements": {
+      "cooling": true
+    },
+    "delivery": {
+      "lng": -3.185,
+      "lat": 55.94
+    }
+  },
+  {
+    "id": 3,
+    "date": "2025-01-02",
+    "time": "12:00",
+    "requirements": {
+      "maxCost": 13.5
+    },
+    "delivery": {
+      "lng": -3.189,
+      "lat": 55.95
+    }
+  },
+  {
+    "id": 4,
+    "date": "2025-01-02",
+    "time": "12:00",
+    "requirements": {
+      "maxCost": 13.5
+    },
+    "delivery": {
+      "lng": -3.189,
+      "lat": 60.95
+    }
+  }
+]

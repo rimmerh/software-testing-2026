@@ -32,8 +32,7 @@ import java.util.stream.IntStream;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "drone.use-test-data=true")
+        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public class LiveDroneQueryTests {
     private static final String API = "/api/v1";
     private static final String DRONES_WITH_COOLING = API + "/dronesWithCooling/{state}";
@@ -41,7 +40,7 @@ public class LiveDroneQueryTests {
     private static final String QUERY_AS_PATH = API + "/queryAsPath/{attributeName}/{attributeValue}";
     private static final String QUERY = API + "/query";
     private static final String QUERY_AVAILABLE_DRONES = API + "/queryAvailableDrones";
-    private static final String TEST_JSON = "src/main/java/ilp/cw/ilp_cw2/testJson/";
+    private static final String TEST_JSON = "src/test/resources/testJson/";
 
     @Autowired private TestRestTemplate restTemplate;
 

@@ -18,8 +18,7 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "drone.use-test-data=true")
+        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public class LiveNextPositionTests {
 
     @Autowired
