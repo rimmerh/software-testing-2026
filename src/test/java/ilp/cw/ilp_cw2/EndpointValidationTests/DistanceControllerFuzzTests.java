@@ -3,13 +3,11 @@ package ilp.cw.ilp_cw2.EndpointValidationTests;
 import com.fasterxml.jackson.core.JsonPointer;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -24,12 +22,11 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "drone.use-test-data=true")
-public class DistanceControllerMutationTests {
+public class DistanceControllerFuzzTests {
 
     record EndpointConfig(String url, HttpMethod method, String validBody) {}
 
@@ -78,7 +75,7 @@ public class DistanceControllerMutationTests {
         }
     }
 
-    public DistanceControllerMutationTests() {}
+    public DistanceControllerFuzzTests() {}
 
     @ParameterizedTest
     @MethodSource("endpoints")

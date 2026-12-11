@@ -42,7 +42,7 @@ import static org.junit.jupiter.params.provider.Arguments.arguments;
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "drone.use-test-data=true")
-public class DroneControllerMutationTests {
+public class DroneControllerFuzzTests {
     record EndpointConfig(String url, HttpMethod method, String validBody) {}
 
     private static List<EndpointConfig> ENDPOINTS;
@@ -105,7 +105,7 @@ public class DroneControllerMutationTests {
         }
     }
 
-    public DroneControllerMutationTests() {
+    public DroneControllerFuzzTests() {
     }
 
     // ---------- 1. control ----------
