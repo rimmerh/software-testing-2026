@@ -41,12 +41,10 @@ public class LiveCalcDeliveryPathTests {
     private final Mapper mapper = new Mapper();
     private final MedDispatchRecDTO[] medDispatchRecs;
     private final MedDispatchRecDTO[] multiDroneMedDispatchRecs;
-    private final MedDispatchRecDTO[] impossibleMedDispatchRecs;
 
     public LiveCalcDeliveryPathTests() throws IOException {
         medDispatchRecs = loadMDRs("medDispatchRec.json");
         multiDroneMedDispatchRecs = loadMDRs("multiDroneDeliveryMDR.json");
-        impossibleMedDispatchRecs = loadMDRs("impossibleMDR.json");
     }
     private Drone[] loadDrones(String fileName) throws IOException {
         return objectMapper.readValue(Paths.get(TEST_JSON + fileName).toFile(),
@@ -113,7 +111,10 @@ public class LiveCalcDeliveryPathTests {
 
     @Test
     void noDronesAvailableTest() {
-        MedDispatchRecDTO[] impossibleRequest = Arrays.stream(impossibleMedDispatchRecs).toArray(MedDispatchRecDTO[]::new);
+        MedDispatchRecDTO[] impossibleRequest = {
+                new MedDispatchRecDTO("1", LocalDate.parse("2025-01-01"), LocalTime.parse("12:00"),
+                        new Requirement(), new Position(0, 0))
+        };
 
         DeliveryPathDTO result = calcDeliveryPath(impossibleRequest);   // one call, not three
         assertTrue(validateDeliveryExecutionTime());

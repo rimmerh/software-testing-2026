@@ -37,14 +37,11 @@ public class CalcDeliveryPathTests {
     private final MedDispatchRecDTO[] medDispatchRecs;
     private final MedDispatchRecDTO[] multiDroneMedDispatchRecs;
 
-    private final MedDispatchRecDTO[] impossibleMedDispatchRecs;
-
     public CalcDeliveryPathTests() throws IOException {
+        drones = Arrays.stream(loadDrones("drones.json")).toList();
         medDispatchRecs = loadMDRs("medDispatchRec.json");
         multiDroneMedDispatchRecs = loadMDRs("multiDroneDeliveryMDR.json");
-        impossibleMedDispatchRecs = loadMDRs("impossibleMDR.json");
 
-        drones = Arrays.stream(loadDrones("drones.json")).toList();
         droneManager = new DroneManager();
         droneManager.setDrones(drones);
         droneManager.setServicePoints(objectMapper.readValue(Paths.get(TEST_JSON + "servicePoints.json").toFile(), new TypeReference<List<ServicePointDTO>>() {})
@@ -104,7 +101,10 @@ public class CalcDeliveryPathTests {
 
     @Test
     void noDronesAvailableTest() {
-        MedDispatchRecDTO[] impossibleRequestDTO = Arrays.stream(impossibleMedDispatchRecs).toArray(MedDispatchRecDTO[]::new);
+        MedDispatchRecDTO[] impossibleRequestDTO = {
+                new MedDispatchRecDTO("1", LocalDate.parse("2025-01-01"), LocalTime.parse("12:00"),
+                        new Requirement(), new Position(0, 0))
+        };
         MedDispatchRec[] impossibleRequest = Arrays.stream(impossibleRequestDTO).map(MedDispatchRec::new).toArray(MedDispatchRec[]::new);
         DeliveryPathDTO result = droneManager.calcDeliveryPath(impossibleRequest);   // one call, not three
         assertTrue(validateDeliveryExecutionTime());

@@ -6,14 +6,11 @@ import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.PositiveOrZero;
 import org.springframework.cglib.core.Local;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.ArrayList;
-import java.util.List;
 
 public class MedDispatchRecDTO {
 
@@ -26,13 +23,19 @@ public class MedDispatchRecDTO {
     @NotNull
     private LocalTime time;
     @Valid
-    @JsonProperty("requirements")
+    @NotNull
     private Requirement requirements;
     @Valid
     @NotNull
     @JsonProperty("delivery")
     private Position destination;
-
+    public MedDispatchRecDTO(String id, LocalDate date, LocalTime time, Requirement requirements, Position destination) {
+        this.id = id;
+        this.date = date;
+        this.time = time;
+        this.requirements = requirements;
+        this.destination = destination;
+    }
     public MedDispatchRecDTO() {}
 
     public String getId() {
@@ -59,22 +62,19 @@ public class MedDispatchRecDTO {
         this.time = time;
     }
 
+    public Requirement getRequirements() {
+        return requirements;
+    }
+
+    public void setRequirements(Requirement requirements) {
+        this.requirements = requirements;
+    }
+
     public Position getDestination() {
         return destination;
     }
-    public List<Query> accessQueries() { return requirements.accessQueries(); }
 
-    public Boolean getCooling() {
-        return requirements.getCooling();
+    public void setDestination(Position destination) {
+        this.destination = destination;
     }
-
-    public Boolean getHeating() {
-        return requirements.getHeating();
-    }
-
-    public double getCapacity() {
-        return requirements.getCapacity();
-    }
-
-    public double getMaxCost() { return requirements.getMaxCost(); }
 }
