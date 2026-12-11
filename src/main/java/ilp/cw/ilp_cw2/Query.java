@@ -8,7 +8,16 @@ public class Query {
     private String attribute;
     private String operator;
     private String value;
-    private static final List<String> VALID_ATTRIBUTES = List.of("id", "capacity", "cooling", "heating", "maxCost", "lng", "lat");
+    private static final List<String> VALID_ATTRIBUTES = List.of(
+            "id",
+            "capacity",
+            "cooling",
+            "heating",
+            "maxCost",
+            "maxMoves",
+            "costPerMove",
+            "costInitial",
+            "costFinal");
 
     public Query(String attribute, String operator, String value) {
         this.attribute = attribute;
