@@ -3,10 +3,7 @@ package ilp.cw.ilp_cw2.controllers;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
-import ilp.cw.ilp_cw2.DistanceToDTO ;
-import ilp.cw.ilp_cw2.InRegionDTO;
-import ilp.cw.ilp_cw2.Mapper;
-import ilp.cw.ilp_cw2.NextPositionDTO;
+import ilp.cw.ilp_cw2.*;
 import jakarta.validation.Valid;
 import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.http.HttpStatus;
@@ -20,48 +17,41 @@ import java.math.BigDecimal;
 @RestController
 @SpringBootConfiguration
 public class DistanceController {
-
-    private final Mapper mapper = new Mapper();
-
-
     @PostMapping("/api/v1/distanceTo")
     public ResponseEntity<?> distanceTo(@Valid @RequestBody DistanceToDTO dto){
-        try {
-            return new ResponseEntity<>(mapper.mapDistanceTo(dto), HttpStatus.OK);
-        } catch (IllegalArgumentException e) {
-            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
-        }
+        Position position1 = dto.getPosition1();
+        Position position2 = dto.getPosition2();
+        return new ResponseEntity<>(position1.distanceTo(position2), HttpStatus.OK);
     }
 
     @PostMapping("/api/v1/isCloseTo")
     public ResponseEntity<?> closeTo(@Valid @RequestBody DistanceToDTO dto){
-        if (mapper.mapDistanceTo(dto).compareTo(BigDecimal.valueOf(0.00015)) < 0)
-        {
-            return new ResponseEntity<>(true, HttpStatus.OK);
-        }
-        else
-        {
-            return new ResponseEntity<>(false, HttpStatus.OK);
-        }
+        Position position1 = dto.getPosition1();
+        Position position2 = dto.getPosition2();
+        return new ResponseEntity<>(position1.isCloseTo(position2), HttpStatus.OK);
     }
 
     @PostMapping("/api/v1/isInRegion")
     public ResponseEntity<?> isInRegion(@Valid @RequestBody InRegionDTO dto) {
-        switch (mapper.mapIsInRegion(dto)) {
-            case -1:
-                return new ResponseEntity<>("Region is not complete", HttpStatus.BAD_REQUEST);
-            case 0:
-                return new ResponseEntity<>(false, HttpStatus.OK);
-            case 1:
+        Region region = new Region(dto);
+        Position position = dto.getPosition();
+        if (region.regionComplete()) {
+            if (region.containsPosition(position)) {
                 return new ResponseEntity<>(true, HttpStatus.OK);
-            default:
-                return new ResponseEntity<>("Unexpected error", HttpStatus.INTERNAL_SERVER_ERROR);
+            }
+            else {
+                return new ResponseEntity<>(false, HttpStatus.OK);
+            }
+        } else {
+            return new ResponseEntity<>("Region is not complete", HttpStatus.BAD_REQUEST);
         }
     }
 
     @PostMapping("/api/v1/nextPosition")
     public ResponseEntity<?> nextPosition(@Valid @RequestBody NextPositionDTO dto) throws JsonProcessingException {
         ObjectWriter writer = new ObjectMapper().writer();
-        return new ResponseEntity<>(writer.writeValueAsString(mapper.mapNextPosition(dto)), HttpStatus.OK);
+        Position startPosition = dto.getStart();
+        double angle = dto.getAngle();
+        return new ResponseEntity<>(writer.writeValueAsString(startPosition.nextPosition(angle)), HttpStatus.OK);
     }
 }

@@ -29,55 +29,26 @@ public class MedDispatchRec {
         return capacity;
     }
 
-    public void setCapacity(double capacity) {
-        this.capacity = capacity;
-    }
-
     public String getId() {
         return id;
-    }
-
-    public void setId(String id) {
-        this.id = id;
     }
 
     public LocalDate getDate() {
         return date;
     }
 
-    public void setDate(LocalDate date) {
-        this.date = date;
-    }
-
     public LocalTime getTime() {
         return time;
-    }
-
-    public void setTime(LocalTime time) {
-        this.time = time;
     }
 
     public List<Query> getQueries() {
         return queries;
     }
 
-    public void setQueries(List<Query> queries) {
-        this.queries = queries;
-    }
-
     public double getMaxCost() {
         return maxCost;
     }
-
-    public void setMaxCost(double maxCost) {
-        this.maxCost = maxCost;
-    }
-
     public Position getDeliveryPosition() {
         return deliveryPosition;
-    }
-
-    public void setDeliveryPosition(Position deliveryPosition) {
-        this.deliveryPosition = deliveryPosition;
     }
 }

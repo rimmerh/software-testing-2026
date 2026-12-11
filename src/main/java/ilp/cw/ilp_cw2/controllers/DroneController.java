@@ -20,14 +20,12 @@ import java.util.stream.Stream;
 @RequestMapping("api/v1")
 @SpringBootConfiguration
 public class DroneController {
-    Mapper mapper = new Mapper();
     private final DroneManager droneManager;
 
     // droneManager has different values depending on whether the endpoint, or local test values are being used
     public DroneController(DroneManager droneManager) throws IOException {
         this.droneManager = droneManager;
     }
-    public DroneManager getDroneManager() {return droneManager;}
 
     @GetMapping("/dronesWithCooling/{state}")
     public ResponseEntity<List<String>> dronesWithCooling(@PathVariable Boolean state)

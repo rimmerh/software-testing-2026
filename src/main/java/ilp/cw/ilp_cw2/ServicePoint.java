@@ -1,15 +1,9 @@
 package ilp.cw.ilp_cw2;
 
 public class ServicePoint {
-    private String name;
-    private String id;
-    private Position position;
-
-    public ServicePoint(String name, String id, Position position) {
-        this.name = name;
-        this.id = id;
-        this.position = position;
-    }
+    private final String name;
+    private final String id;
+    private final Position position;
     public ServicePoint(ServicePointDTO dto)
     {
         this.name = dto.getName();
@@ -17,27 +11,11 @@ public class ServicePoint {
         this.position = dto.getPosition();
     }
 
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
     public String getId() {
         return id;
     }
 
-    public void setId(String id) {
-        this.id = id;
-    }
-
     public Position getPosition() {
         return position;
-    }
-
-    public void setPosition(Position position) {
-        this.position = position;
     }
 }

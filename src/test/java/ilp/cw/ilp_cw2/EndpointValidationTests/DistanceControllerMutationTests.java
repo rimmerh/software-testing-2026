@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -93,6 +94,7 @@ public class DistanceControllerMutationTests {
     }
 
     @ParameterizedTest
+    @Tag("mutation_test")
     @MethodSource("endpoints")
     @Timeout(180)
     void randomMutationsNeverCauseServerErrors(EndpointConfig endpoint) {
