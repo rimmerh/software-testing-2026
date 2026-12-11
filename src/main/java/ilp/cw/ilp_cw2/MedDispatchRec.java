@@ -1,6 +1,5 @@
 package ilp.cw.ilp_cw2;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
@@ -19,7 +18,7 @@ public class MedDispatchRec {
         this.id = medDispatchRecDTO.getId();
         this.date = medDispatchRecDTO.getDate();
         this.time = medDispatchRecDTO.getTime();
-        this.queries = medDispatchRecDTO.getRequirements().getQueries();
+        this.queries = medDispatchRecDTO.getRequirements().accessQueries();
         this.capacity = medDispatchRecDTO.getRequirements().getCapacity();
         this.maxCost = medDispatchRecDTO.getRequirements().getMaxCost();
 

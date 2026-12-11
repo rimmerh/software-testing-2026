@@ -12,6 +12,10 @@ public class Region {
     public Region(Position[] vertices) {
         this.vertices = vertices;
     }
+    public Region(String name, Position[] vertices) {
+        this.name = name;
+        this.vertices = vertices;
+    }
 
     public Region(RestrictedAreaDTO restrictedAreaDTO)
     {
@@ -36,7 +40,7 @@ public class Region {
         this.vertices = vertices;
     }
 
-    public boolean isRegionComplete()
+    public boolean regionComplete()
     {
         // Avoids counting single-vertex shapes as complete
         if (this.vertices.length < 2) {

@@ -1,5 +1,6 @@
 package ilp.cw.ilp_cw2.SystemTests;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -84,10 +85,20 @@ public class LiveCalcDeliveryPathTests {
 
     @Test
     void multiDeliveryTest() {
-        MedDispatchRecDTO[] request = Arrays.stream(medDispatchRecs).limit(3).toArray(MedDispatchRecDTO[]::new);
-        DeliveryPathDTO response = calcDeliveryPath(request);
-        assertTrue(validateDeliveryExecutionTime());
-        assertTrue(validateDelivery(response, medDispatchRecs));
+        MedDispatchRecDTO[] body = Arrays.stream(medDispatchRecs).limit(3).toArray(MedDispatchRecDTO[]::new);
+        ResponseEntity<String> response = restTemplate.postForEntity(ENDPOINT, body, String.class);
+        if (response.getStatusCode() != HttpStatus.OK) {
+            System.out.println("Endpoint failed with status " + response.getStatusCode() + ": " + response.getBody());
+            fail("Expected 200 OK, but got: " + response.getStatusCode() + " - " + response.getBody());
+        }
+        try {
+            ObjectMapper mapper = new ObjectMapper();
+            DeliveryPathDTO dto = mapper.readValue(response.getBody(), DeliveryPathDTO.class);
+            assertTrue(validateDeliveryExecutionTime());
+            assertTrue(validateDelivery(dto, medDispatchRecs));
+        } catch (JsonProcessingException e) {
+            fail("Failed to parse successful response into DeliveryPathDTO: " + e.getMessage());
+        }
     }
 
     @Test

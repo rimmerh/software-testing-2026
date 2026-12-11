@@ -1,17 +1,21 @@
 package ilp.cw.ilp_cw2;
 
+import jakarta.validation.constraints.Min;
+
 import java.util.ArrayList;
 import java.util.List;
 
 public class Requirement {
     private Boolean cooling;
     private Boolean heating;
+    @Min(0)
     private double capacity;
+    @Min(0)
     private double maxCost;
 
     public Requirement() {
     }
-    public List<Query> getQueries()
+    public List<Query> accessQueries()
     {
         List<Query> queryList = new ArrayList<>();
         if (cooling != null)

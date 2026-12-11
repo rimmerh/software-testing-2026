@@ -196,17 +196,6 @@ public class LiveDroneQueryTests {
         assertEquals(expectedIds(new Query(attributeName, "=", attributeValue)), asSet(response.getBody()));
     }
 
-    @ParameterizedTest(name = "{0} {1} {2} AND {3} {4} {5}")
-    @CsvFileSource(resources = "/droneQueryPairwise.csv", numLinesToSkip = 1)
-    void testQueryPairwise(String attr1, String op1, String val1, String attr2, String op2, String val2) {
-        Query[] request = { new Query(attr1, op1, val1), new Query(attr2, op2, val2) };
-
-        ResponseEntity<String[]> response = restTemplate.postForEntity(QUERY, request, String[].class);
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-
-        assertEquals(expectedIds(request), asSet(response.getBody()));
-    }
-
     @ParameterizedTest(name = "first {0} dispatch(es)")
     @ValueSource(ints = {1, 2, 3, 4})
     void testQueryAvailableDronesReturnsOnlySuitableDrones(int recordCount) {

@@ -8,6 +8,7 @@ public class DronePath {
         this.droneId = droneId;
         this.deliveries = deliveries;
     }
+    public DronePath(){}
 
     public String getDroneId() {
         return droneId;

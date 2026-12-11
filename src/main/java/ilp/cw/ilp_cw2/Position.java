@@ -1,6 +1,8 @@
 package ilp.cw.ilp_cw2;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
@@ -11,9 +13,11 @@ public class Position {
 
     @Min (value = -180)
     @Max (value = 180)
+    @NotNull
     private BigDecimal lng;
     @Min (value = -90)
     @Max (value = 90)
+    @NotNull
     private BigDecimal lat;
     private final MathContext mc = new MathContext(10); // Set precision to 10 digits
     private final BigDecimal closeBoundary = BigDecimal.valueOf(0.00015);

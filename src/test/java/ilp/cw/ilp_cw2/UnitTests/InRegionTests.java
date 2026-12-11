@@ -2,14 +2,9 @@ package ilp.cw.ilp_cw2.UnitTests;
 
 import ilp.cw.ilp_cw2.Position;
 import ilp.cw.ilp_cw2.Region;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvFileSource;
 import org.junit.jupiter.params.provider.FieldSource;
-
-import java.math.BigDecimal;
-import java.util.List;
-import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -145,14 +140,14 @@ public class InRegionTests {
     @ParameterizedTest
     @FieldSource("completeRegions")
     void regionIsComplete(Region region){
-        assert(region.isRegionComplete());
+        assert(region.regionComplete());
     }
 
     @ParameterizedTest
     @FieldSource("incompleteRegions")
     void regionIsNotComplete(Region region)
     {
-        assert(!region.isRegionComplete());
+        assert(!region.regionComplete());
     }
 
     @ParameterizedTest(name = "{0}: ({1}, {2}) -> {3}")

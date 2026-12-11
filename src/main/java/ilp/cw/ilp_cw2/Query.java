@@ -4,7 +4,6 @@ import java.util.function.DoublePredicate;
 import java.util.function.Predicate;
 
 public class Query {
-
     private String attribute;
     private String operator;
     private String value;

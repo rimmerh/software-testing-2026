@@ -24,7 +24,7 @@ public class Mapper {
 
     public int mapIsInRegion(InRegionDTO inRegionDTO)
     {
-        if (!inRegionDTO.getRegion().isRegionComplete())
+        if (!inRegionDTO.getRegion().regionComplete())
         {
             // Region incomplete, will cause the controller to throw a 400 error
             return -1;

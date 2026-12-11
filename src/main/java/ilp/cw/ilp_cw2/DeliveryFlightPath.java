@@ -11,6 +11,7 @@ public class DeliveryFlightPath {
         this.deliveryID = deliveryID;
         this.flightPath = flightPath;
     }
+    public DeliveryFlightPath() {}
 
     public void hover()
     {
