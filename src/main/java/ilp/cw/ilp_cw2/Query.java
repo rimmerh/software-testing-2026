@@ -1,5 +1,6 @@
 package ilp.cw.ilp_cw2;
 
+import java.util.List;
 import java.util.function.DoublePredicate;
 import java.util.function.Predicate;
 
@@ -7,6 +8,7 @@ public class Query {
     private String attribute;
     private String operator;
     private String value;
+    private static final List<String> VALID_ATTRIBUTES = List.of("id", "capacity", "cooling", "heating", "maxCost", "lng", "lat");
 
     public Query(String attribute, String operator, String value) {
         this.attribute = attribute;
@@ -18,6 +20,9 @@ public class Query {
         // Converts queries into corresponding predicates
         // These can be used as-are in .stream().filter() statements which is super useful
         // They can also be chained together using .reduce() which is useful for stacking multiple queries
+        if (!VALID_ATTRIBUTES.contains(attribute)) {
+            throw new IllegalArgumentException("Invalid attribute: '" + attribute + "'. Allowed attributes are: " + VALID_ATTRIBUTES);
+        }
         return switch (attribute) {
             case "name" -> (d -> evaluateOperatorString(d.getName(), operator, value));
             case "id" -> (d -> evaluateOperatorInt(Integer.parseInt(d.getId()), operator, Integer.parseInt(value)));
