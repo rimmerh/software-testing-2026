@@ -9,6 +9,6 @@ public class GetControllerTests {
 
     @Test
     void studentIdCheck() {
-        assert(GetController.StudentId().equals("s2487794"));
+        assert(GetController.studentId().equals("s2487794"));
     }
 }

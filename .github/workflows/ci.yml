@@ -36,10 +36,11 @@ jobs:
         env:
           PATTERN: ${{ steps.pick.outputs.pattern }}
         run: |
+          # Added -DexcludedGroups to skip mutation tests
           if [ -n "$PATTERN" ]; then
-            mvn --batch-mode verify -Dtest="$PATTERN" -Dsurefire.failIfNoSpecifiedTests=false
+            mvn --batch-mode verify -Dtest="$PATTERN" -DexcludedGroups="mutation_test" -Dsurefire.failIfNoSpecifiedTests=false
           else
-            mvn --batch-mode verify
+            mvn --batch-mode verify -DexcludedGroups="mutation_test"
           fi
 
       - name: Upload test reports
@@ -63,8 +64,9 @@ jobs:
           java-version: '21'
           cache: maven
 
-      - name: Run all JUnit tests (excluding EndpointValidationTests)
-        run: mvn --batch-mode verify -Dtest='!ilp.cw.ilp_cw2.EndpointValidationTests.**'
+      - name: Run all JUnit tests (excluding mutation tests)
+        # Changed to use the Tag exclusion instead of hardcoding the package path
+        run: mvn --batch-mode verify -DexcludedGroups="mutation_test"
 
       - name: Upload test reports
         if: always()

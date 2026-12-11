@@ -1,12 +1,30 @@
 package ilp.cw.ilp_cw2;
 
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+
+import java.util.List;
 import java.util.function.DoublePredicate;
 import java.util.function.Predicate;
 
 public class Query {
+    @NotNull
     private String attribute;
+    @NotNull
+    @Pattern(regexp = "^(=|<|>|<=|>=)$", message = "Operator must be one of: =, <, >, <=, >=")
     private String operator;
+    @NotNull
     private String value;
+    private static final List<String> VALID_ATTRIBUTES = List.of(
+            "id",
+            "capacity",
+            "cooling",
+            "heating",
+            "maxCost",
+            "maxMoves",
+            "costPerMove",
+            "costInitial",
+            "costFinal");
 
     public Query(String attribute, String operator, String value) {
         this.attribute = attribute;
@@ -18,6 +36,9 @@ public class Query {
         // Converts queries into corresponding predicates
         // These can be used as-are in .stream().filter() statements which is super useful
         // They can also be chained together using .reduce() which is useful for stacking multiple queries
+        if (!VALID_ATTRIBUTES.contains(attribute)) {
+            throw new IllegalArgumentException("Invalid attribute: '" + attribute + "'. Allowed attributes are: " + VALID_ATTRIBUTES);
+        }
         return switch (attribute) {
             case "name" -> (d -> evaluateOperatorString(d.getName(), operator, value));
             case "id" -> (d -> evaluateOperatorInt(Integer.parseInt(d.getId()), operator, Integer.parseInt(value)));
@@ -67,15 +88,6 @@ public class Query {
         return attribute;
     }
 
-    public void setAttribute(String attribute) {
-        this.attribute = attribute;
-    }
-
     public String getValue() {
         return value;
-    }
-
-    public void setValue(String value) {
-        this.value = value;
-    }
-}
+    }}

@@ -16,6 +16,11 @@ public class Region {
         this.name = name;
         this.vertices = vertices;
     }
+    public Region(InRegionDTO inRegionDTO)
+    {
+        this.name = inRegionDTO.getRegion().getName();
+        this.vertices = inRegionDTO.getRegion().getVertices();
+    }
 
     public Region(RestrictedAreaDTO restrictedAreaDTO)
     {

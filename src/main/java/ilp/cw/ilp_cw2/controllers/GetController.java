@@ -5,9 +5,15 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 public class GetController {
-    
-    @GetMapping("api/v1/uid")
-    public String StudentId(){
+
+    // Requirement 1: The uid endpoint should just return the student ID
+    @GetMapping("/uid")
+    public String studentId() {
         return "s2487794";
+    }
+
+    @GetMapping("/actuator/health")
+    public String health() {
+        return "{\"status\": \"UP\"}";
     }
 }

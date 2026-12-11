@@ -149,7 +149,7 @@ public class LiveCalcDeliveryPathTests {
             Position servicePoint = droneManager.getServicePointForDrone(drone);
 
             List<Position> deliveryPositions = Arrays.stream(mdrs)
-                    .map(mapper::mapMedDispatchRecDTOToMedDispatchRec)
+                    .map(MedDispatchRec::new)
                     .map(MedDispatchRec::getDeliveryPosition).toList();
 
             for (DeliveryFlightPath dfp : dp.getDeliveries()) {

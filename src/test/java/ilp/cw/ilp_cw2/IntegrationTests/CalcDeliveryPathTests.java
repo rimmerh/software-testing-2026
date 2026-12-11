@@ -33,7 +33,6 @@ public class CalcDeliveryPathTests {
     private static DroneManager droneManager;
     private long startTime;
     private final ObjectMapper objectMapper = new ObjectMapper().registerModule(new JavaTimeModule());
-    private final Mapper mapper = new Mapper();
     private final List<Drone> drones;
     private final MedDispatchRecDTO[] medDispatchRecs;
     private final MedDispatchRecDTO[] multiDroneMedDispatchRecs;
@@ -141,7 +140,7 @@ public class CalcDeliveryPathTests {
             Position servicePoint = droneManager.getServicePointForDrone(drone);
 
             List<Position> deliveryPositions = Arrays.stream(mdrs)
-                    .map(mapper::mapMedDispatchRecDTOToMedDispatchRec)
+                    .map(MedDispatchRec::new)
                     .map(MedDispatchRec::getDeliveryPosition).toList();
 
             for (DeliveryFlightPath dfp : dp.getDeliveries()) {

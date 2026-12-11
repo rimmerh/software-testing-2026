@@ -13,12 +13,6 @@ import java.io.IOException;
  */
 @Configuration
 public class DroneConfig {
-
-    @Bean
-    public Mapper mapper() {
-        return new Mapper();
-    }
-
     // false (default) = live endpoint data, true = local test data.
     // Tests switch it on with @SpringBootTest(properties = "drone.use-test-data=true")
     @Bean

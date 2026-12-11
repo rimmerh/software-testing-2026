@@ -21,18 +21,6 @@ public class Drone {
 
     // Default constructor - needed for Jackson deserialiser
     public Drone() {}
-    public Drone(String name, int id, Boolean cooling, Boolean heating, Double capacity, int maxMoves, Double costPerMove, Double costInitial, Double costFinal) {
-        this.name = name;
-        this.id = String.valueOf(id);
-        this.cooling = cooling;
-        this.heating = heating;
-        this.capacity = capacity;
-        this.maxMoves = maxMoves;
-        this.costPerMove = costPerMove;
-        this.costInitial = costInitial;
-        this.costFinal = costFinal;
-    }
-
     public Drone(DroneDTO dto)
     {
         this.name = dto.getName();
@@ -67,70 +55,34 @@ public class Drone {
         return name;
     }
 
-    public void setName(String name) {
-        this.name = name;
-    }
-
     public String getId() {
         return id;
-    }
-    public void setId(String id) {
-        this.id = id;
     }
 
     public Boolean getCooling() {
         return cooling;
     }
 
-    public void setCooling(Boolean cooling) {
-        this.cooling = cooling;
-    }
-
     public Boolean getHeating() {
         return heating;
-    }
-
-    public void setHeating(Boolean heating) {
-        this.heating = heating;
     }
 
     public Double getCapacity() {
         return capacity;
     }
 
-    public void setCapacity(Double capacity) {
-        this.capacity = capacity;
-    }
-
     public int getMaxMoves() {
         return maxMoves;
-    }
-
-    public void setMaxMoves(int maxMoves) {
-        this.maxMoves = maxMoves;
     }
 
     public Double getCostPerMove() {
         return costPerMove;
     }
 
-    public void setCostPerMove(Double costPerMove) {
-        this.costPerMove = costPerMove;
-    }
-
     public Double getCostInitial() {
         return costInitial;
     }
 
-    public void setCostInitial(Double costInitial) {
-        this.costInitial = costInitial;
-    }
-
     public Double getCostFinal() {
         return costFinal;
-    }
-
-    public void setCostFinal(Double costFinal) {
-        this.costFinal = costFinal;
-    }
-}
+    }}

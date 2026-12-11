@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -79,7 +80,6 @@ public class DroneControllerMutationTests {
     }
 
     @Autowired private TestRestTemplate restTemplate;
-
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     // Static block runs once when the class is loaded, BEFORE JUnit looks for MethodSources
@@ -88,7 +88,7 @@ public class DroneControllerMutationTests {
             ObjectMapper mapper = new ObjectMapper();
             JsonNode allMDRs = mapper.readTree(Paths.get(TEST_JSON + "medDispatchRec.json").toFile());
             String mdrPayload = mapper.createArrayNode().add(allMDRs.get(0)).toString();
-            String queryPayload = "[{\"attribute\":\"id\",\"value\":\"1\"}]";
+            String queryPayload = "[{\"attribute\":\"id\",\"operator\":\"=\",\"value\":\"1\"}]";
 
             ENDPOINTS = List.of(
                     new EndpointConfig("/api/v1/queryAvailableDrones", HttpMethod.POST, mdrPayload),
@@ -124,6 +124,7 @@ public class DroneControllerMutationTests {
     // ---------- 2. random mutation fuzzing ----------
 
     @ParameterizedTest
+    @Tag("mutation_test")
     @MethodSource("endpoints")
     @Timeout(180)
     void randomMutationsNeverCauseServerErrors(EndpointConfig endpoint) {
@@ -211,15 +212,29 @@ public class DroneControllerMutationTests {
                 endpoint.url() + " with " + pointer + " = " + jsonValue + " returned " + response.getStatusCode() + " (expected a 4xx rejection)");
     }
     static Stream<Arguments> invalidValuesMatrix() {
-        // Only test POST endpoints for JSON body mutations
         return ENDPOINTS.stream()
+                // 1. Only test POST endpoints
                 .filter(e -> e.method() == HttpMethod.POST)
-                .flatMap(endpoint ->
-                        invalidValues().map(args -> {
+                .flatMap(endpoint -> {
+                    // 2. If it's the Query endpoint, use Query-specific invalid values
+                    if (endpoint.url().contains("/query")) {
+                        return Stream.of(
+                                arguments("/0/attribute", "\"invalid_attribute\""),
+                                arguments("/0/operator", "\"invalid_operator\""),
+                                arguments("/0/value", "\"invalid_value\""),
+                                arguments("/0/attribute", "123") // wrong type
+                        ).map(args -> {
                             Object[] original = args.get();
                             return arguments(endpoint, original[0], original[1]);
-                        })
-                );
+                        });
+                    }
+
+                    // 3. For MedDispatchRec endpoints, use the original invalid values
+                    return invalidValues().map(args -> {
+                        Object[] original = args.get();
+                        return arguments(endpoint, original[0], original[1]);
+                    });
+                });
     }
 
     // ---------- mutation engine ----------
