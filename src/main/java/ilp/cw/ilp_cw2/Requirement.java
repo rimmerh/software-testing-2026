@@ -1,7 +1,6 @@
 package ilp.cw.ilp_cw2;
 
 import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.PositiveOrZero;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,7 +15,7 @@ public class Requirement {
 
     public Requirement() {
     }
-    public List<Query> getQueries()
+    public List<Query> accessQueries()
     {
         List<Query> queryList = new ArrayList<>();
         if (cooling != null)
