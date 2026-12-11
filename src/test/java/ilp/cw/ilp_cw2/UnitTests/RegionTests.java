@@ -42,7 +42,7 @@ public class RegionTests {
     @Test
     void isRegionCompleteTest(){
         Region region = createTestRegion();
-        assert(region.isRegionComplete());
+        assert(region.regionComplete());
     }
 
     @Test
@@ -55,7 +55,7 @@ public class RegionTests {
         Position[] positions = {p1, p2, p3, p4};
         Region region = new Region(positions);
 
-        assert(!region.isRegionComplete());
+        assert(!region.regionComplete());
     }
 
     @Test

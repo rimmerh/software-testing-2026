@@ -2,28 +2,14 @@ package ilp.cw.ilp_cw2.SystemTests;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import ilp.cw.ilp_cw2.*;
-import ilp.cw.ilp_cw2.UnitTests.InRegionTests;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvFileSource;
 import org.junit.jupiter.params.provider.FieldSource;
-import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.core.io.Resource;
-import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
-
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.math.BigDecimal;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -41,7 +27,8 @@ public class LiveInRegionTests {
 
     // ---------- Dynamic CSV Loading ----------
 
-    private static final Region triangleRegion = new Region(new Position[]{
+    private static final Region triangleRegion = new Region("Triangle",
+            new Position[]{
             new Position(0, 0),
             new Position(1, 2),
             new Position(2, 0),
@@ -49,7 +36,8 @@ public class LiveInRegionTests {
     });
 
     // Square
-    private static final Region squareRegion = new Region(new Position[]{
+    private static final Region squareRegion = new Region("Square",
+            new Position[]{
             new Position(0, 0),
             new Position(4, 0),
             new Position(4, 4),
@@ -58,7 +46,8 @@ public class LiveInRegionTests {
     });
 
     // Hexagon
-    private static final Region hexagonRegion = new Region(new Position[]{
+    private static final Region hexagonRegion = new Region("Hexagon",
+            new Position[]{
             new Position(1, 0),
             new Position(3, 0),
             new Position(4, 2),
@@ -69,7 +58,8 @@ public class LiveInRegionTests {
     });
 
     // Irregular quadrilateral
-    private static final Region irregularRegion = new Region(new Position[]{
+    private static final Region irregularRegion = new Region("Irregular",
+            new Position[]{
             new Position(0, 0),
             new Position(5, 1),
             new Position(3, 4),
@@ -79,7 +69,8 @@ public class LiveInRegionTests {
 
     // Capital I: bars 6 wide x 2 tall, stem 2 wide, overall 6 x 8
     // Concave notches: left (x 0-2, y 2-6) and right (x 4-6, y 2-6)
-    private static final Region iShapedRegion = new Region(new Position[]{
+    private static final Region iShapedRegion = new Region("I_Shaped",
+            new Position[]{
             new Position(0, 0),
             new Position(6, 0),
             new Position(6, 2),
@@ -97,7 +88,8 @@ public class LiveInRegionTests {
 
     // Square C: 6x6 outer, walls 1 thick, 4x4 hollow centre,
     // 1-unit opening in the right wall
-    private static final Region almostEnclosedRegion = new Region(new Position[]{
+    private static final Region almostEnclosedRegion = new Region("C_Shaped",
+            new Position[]{
             new Position(0, 0),
             new Position(6, 0),
             new Position(6, 2.5),   // bottom edge of opening
@@ -112,16 +104,19 @@ public class LiveInRegionTests {
             new Position(0, 6),
             new Position(0, 0)
     });
-    private static final Region incompleteRegionSquare = new Region(new Position[]{
+    private static final Region incompleteRegionSquare = new Region("Incomplete",
+            new Position[]{
             new Position(0, 0),
             new Position(4, 0),
             new Position(4, 4),
             new Position(0, 4),
     });
-    private static final Region singlePointRegion = new Region(new Position[]{
+    private static final Region singlePointRegion = new Region("Single_Point",
+            new Position[]{
             new Position(0,0)
     });
-    private static final Region bowtieRegion = new Region(new Position[]{
+    private static final Region bowtieRegion = new Region("Bowtie",
+            new Position[]{
             new Position(0,0),
             new Position(3,-1),
             new Position(3,1),
@@ -172,12 +167,12 @@ public class LiveInRegionTests {
     @ParameterizedTest
     @FieldSource("completeRegions")
     void regionIsComplete(Region region){
-        assert(region.isRegionComplete());
+        assert(region.regionComplete());
     }
 
     @ParameterizedTest
     @FieldSource("incompleteRegions")
-    void regionIsNotComplete(Region region) { assert(!region.isRegionComplete()); }
+    void regionIsNotComplete(Region region) { assert(!region.regionComplete()); }
 
     @ParameterizedTest(name = "{0}: ({1}, {2}) -> {3}")
     @CsvFileSource(resources = "/regions/triangle.csv", numLinesToSkip = 1)
