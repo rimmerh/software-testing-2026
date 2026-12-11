@@ -44,7 +44,7 @@ import static org.junit.jupiter.params.provider.Arguments.arguments;
         properties = "drone.use-test-data=true")
 public class QueryAvailableDronesFuzzTests {
     private static final String ENDPOINT = "/api/v1/queryAvailableDrones";
-    private static final String TEST_JSON = "src/main/java/ilp/cw/ilp_cw2/testJson/";
+    private static final String TEST_JSON = "src/test/resources/testJson/";
     private static final int ITERATIONS = Integer.getInteger("fuzz.iterations", 300);
 
     // JSON pointers into the one-record request array that the mutator may target

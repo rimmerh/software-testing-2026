@@ -1,6 +1,9 @@
 package ilp.cw.ilp_cw2.controllers;
 
 import ilp.cw.ilp_cw2.*;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Size;
 import org.apache.coyote.Response;
 import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.http.HttpStatus;
@@ -59,8 +62,11 @@ public class DroneController {
         return ResponseEntity.ok(droneManager.makeDroneIDQuery(query));
     }
     @PostMapping("/query")
-    public ResponseEntity<List<String>> query(@RequestBody Query[] queries)
+    public ResponseEntity<List<String>> query(@Valid @RequestBody Query[] queries)
     {
+        if (Arrays.stream(queries).anyMatch(Objects::isNull)) {
+            throw new IllegalArgumentException("Array must not contain null elements");
+        }
         // Takes all the queries, converts them into stream, passes them to DroneManager using overloaded method
         // Retrieves IDs on output
 
@@ -68,24 +74,33 @@ public class DroneController {
         return ResponseEntity.ok(droneManager.makeDroneIDQuery(queryStream));
     }
     @PostMapping("/queryAvailableDrones")
-    public ResponseEntity<List<String>> queryAvailableDrones(@RequestBody MedDispatchRecDTO[] medDispatchRecDTOs)
+    public ResponseEntity<List<String>> queryAvailableDrones(@Valid @NotEmpty @Size(max=100) @RequestBody MedDispatchRecDTO[] medDispatchRecDTOs)
     {
+        if (Arrays.stream(medDispatchRecDTOs).anyMatch(Objects::isNull)) {
+            throw new IllegalArgumentException("Array must not contain null elements");
+        }
         // This has a slightly different format because of availability being factored in
         // Maps the DTOs to records, then passes the records as they are and converts them to queries/predicates within the function
         MedDispatchRec[] medDispatchRecs = Arrays.stream(medDispatchRecDTOs).map(MedDispatchRec::new).toArray(MedDispatchRec[]::new);
         return new ResponseEntity<List<String>>(droneManager.makeDroneAvailabilityQuery(medDispatchRecs).stream().map(Drone::getId).toList(), HttpStatus.OK);
     }
     @PostMapping("/calcDeliveryPath")
-    public ResponseEntity<DeliveryPathDTO> calcDeliveryPath(@RequestBody MedDispatchRecDTO[] medDispatchRecDTOs)
+    public ResponseEntity<DeliveryPathDTO> calcDeliveryPath(@Valid @NotEmpty @RequestBody @Size(max=100) MedDispatchRecDTO[] medDispatchRecDTOs)
     {
+        if (Arrays.stream(medDispatchRecDTOs).anyMatch(Objects::isNull)) {
+            throw new IllegalArgumentException("Array must not contain null elements");
+        }
         // Basic setup, converts DTOs to records like before and passes them straight to the function
         MedDispatchRec[] medDispatchRecs = Arrays.stream(medDispatchRecDTOs).map(MedDispatchRec::new).toArray(MedDispatchRec[]::new);
         return ResponseEntity.ok(droneManager.calcDeliveryPath(medDispatchRecs));
     }
 
     @PostMapping("/calcDeliveryPathAsGeoJson")
-    public ResponseEntity<Map<String, Object>> calcDeliveryPathAsGeoJson(@RequestBody MedDispatchRecDTO[] medDispatchRecDTOs)
+    public ResponseEntity<Map<String, Object>> calcDeliveryPathAsGeoJson(@Valid @RequestBody MedDispatchRecDTO[] medDispatchRecDTOs)
     {
+        if (Arrays.stream(medDispatchRecDTOs).anyMatch(Objects::isNull)) {
+            throw new IllegalArgumentException("Array must not contain null elements");
+        }
         // Slightly longer since some data wrangling is needed to get results into the right format
         // Output stream converts a list of positions into a list of coordinates which satisfies the LineString format
         double[][] coordinates = Arrays.stream(droneManager.calcSingleDroneDeliveryPathForGeoJson(Arrays.stream(medDispatchRecDTOs).map(MedDispatchRec::new).toArray(MedDispatchRec[]::new)))
