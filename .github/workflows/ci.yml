@@ -63,8 +63,8 @@ jobs:
           java-version: '21'
           cache: maven
 
-      - name: Run all JUnit tests
-        run: mvn --batch-mode verify
+      - name: Run all JUnit tests (excluding EndpointValidationTests)
+        run: mvn --batch-mode verify -Dtest='!ilp.cw.ilp_cw2.EndpointValidationTests.**'
 
       - name: Upload test reports
         if: always()

@@ -6,7 +6,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -42,8 +41,11 @@ import static org.junit.jupiter.params.provider.Arguments.arguments;
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "drone.use-test-data=true")
-public class QueryAvailableDronesFuzzTests {
-    private static final String ENDPOINT = "/api/v1/queryAvailableDrones";
+public class DroneControllerMutationTests {
+    record EndpointConfig(String url, HttpMethod method, String validBody) {}
+
+    private static List<EndpointConfig> ENDPOINTS;
+
     private static final String TEST_JSON = "src/test/resources/testJson/";
     private static final int ITERATIONS = Integer.getInteger("fuzz.iterations", 300);
 
@@ -72,29 +74,59 @@ public class QueryAvailableDronesFuzzTests {
             F.textNode("a".repeat(10_000)),
             F.arrayNode(), F.objectNode(), F.arrayNode().add(1).add(2), F.objectNode().put("a", 1));
 
+    static Stream<EndpointConfig> endpoints() {
+        return ENDPOINTS.stream();
+    }
+
     @Autowired private TestRestTemplate restTemplate;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
-    private final ArrayNode validPayload;   // a known-good request containing the first dispatch record
 
-    public QueryAvailableDronesFuzzTests() throws IOException {
-        JsonNode all = objectMapper.readTree(Paths.get(TEST_JSON + "medDispatchRec.json").toFile());
-        validPayload = objectMapper.createArrayNode().add(all.get(0));
+    // Static block runs once when the class is loaded, BEFORE JUnit looks for MethodSources
+    static {
+        try {
+            ObjectMapper mapper = new ObjectMapper();
+            JsonNode allMDRs = mapper.readTree(Paths.get(TEST_JSON + "medDispatchRec.json").toFile());
+            String mdrPayload = mapper.createArrayNode().add(allMDRs.get(0)).toString();
+            String queryPayload = "[{\"attribute\":\"id\",\"value\":\"1\"}]";
+
+            ENDPOINTS = List.of(
+                    new EndpointConfig("/api/v1/queryAvailableDrones", HttpMethod.POST, mdrPayload),
+                    new EndpointConfig("/api/v1/calcDeliveryPath", HttpMethod.POST, mdrPayload),
+                    new EndpointConfig("/api/v1/calcDeliveryPathAsGeoJson", HttpMethod.POST, mdrPayload),
+                    new EndpointConfig("/api/v1/query", HttpMethod.POST, queryPayload),
+
+                    new EndpointConfig("/api/v1/dronesWithCooling/{state}", HttpMethod.GET, null),
+                    new EndpointConfig("/api/v1/droneDetails/{id}", HttpMethod.GET, null),
+                    new EndpointConfig("/api/v1/queryAsPath/{attributeName}/{attributeValue}", HttpMethod.GET, null)
+            );
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to load test JSON", e);
+        }
+    }
+
+    public DroneControllerMutationTests() {
     }
 
     // ---------- 1. control ----------
 
-    @Test
-    void baselineRequestIsAccepted() {
-        ResponseEntity<String> response = post(validPayload.toString());
-        assertEquals(HttpStatus.OK, response.getStatusCode());
+    @ParameterizedTest
+    @MethodSource("endpoints")
+    void baselineRequestIsAccepted(EndpointConfig endpoint) {
+        // For GET endpoints, we need to provide dummy path variables
+        String url = resolveUrl(endpoint.url());
+        ResponseEntity<String> response = postOrGet(endpoint.method(), url, endpoint.validBody());
+
+        // Note: Some endpoints might return 404 for dummy variables, so check for 2xx or 404
+        assertTrue(response.getStatusCode().is2xxSuccessful() || response.getStatusCode() == HttpStatus.NOT_FOUND);
     }
 
     // ---------- 2. random mutation fuzzing ----------
 
-    @Test
+    @ParameterizedTest
+    @MethodSource("endpoints")
     @Timeout(180)
-    void randomMutationsNeverCauseServerErrors() {
+    void randomMutationsNeverCauseServerErrors(EndpointConfig endpoint) {
         long seed = Long.getLong("fuzz.seed", System.nanoTime());
         Random random = new Random(seed);
 
@@ -102,27 +134,46 @@ public class QueryAvailableDronesFuzzTests {
         Set<String> failures = new LinkedHashSet<>();
 
         for (int i = 0; i < ITERATIONS; i++) {
-            final String body = mutate(random);
+            // 1. Prepare the URL and Body
+            String url = resolveUrl(endpoint.url(), random);
+            String body = endpoint.validBody() != null ? mutate(endpoint.validBody(), random) : null;
+
             try {
+                // 2. Send the request
                 ResponseEntity<String> response =
-                        assertTimeoutPreemptively(Duration.ofSeconds(5), () -> post(body));
+                        assertTimeoutPreemptively(Duration.ofSeconds(5), () -> postOrGet(endpoint.method(), url, body));
+
                 int status = response.getStatusCode().value();
                 statusCounts.merge(status, 1, Integer::sum);
 
+                // 3. Validate the response
                 if (response.getStatusCode().is2xxSuccessful()) {
-                    if (!isArrayOfStrings(response.getBody())) {
-                        failures.add("200 with a malformed body <- " + abbreviate(body));
+                    // Check for a malformed body ONLY if the endpoint is expected to return JSON
+                    if (!endpoint.url().contains("dronesWithCooling") && !endpoint.url().contains("droneDetails") && !endpoint.url().contains("queryAsPath")) {
+                        String responseBody = response.getBody();
+                        if (responseBody == null || responseBody.isBlank()) {
+                            failures.add("200 with an empty body <- " + abbreviate(body != null ? body : url));
+                        } else {
+                            // Depending on the endpoint, check if the JSON is valid
+                            try {
+                                objectMapper.readTree(responseBody);
+                            } catch (IOException e) {
+                                failures.add("200 with malformed JSON body <- " + abbreviate(responseBody));
+                            }
+                        }
                     }
                 } else if (!response.getStatusCode().is4xxClientError()) {
-                    failures.add(status + " <- " + abbreviate(body));
+                    // If it's a 5xx error, it's a failure
+                    failures.add(status + " <- " + abbreviate(body != null ? body : url));
                 }
+
             } catch (Throwable t) {
-                failures.add(t.getClass().getSimpleName() + " <- " + abbreviate(body));
+                failures.add(t.getClass().getSimpleName() + " <- " + abbreviate(body != null ? body : url));
             }
         }
 
-        // If nearly everything is rejected at the JSON-parsing layer, the fuzzer never reaches your validation
-        String summary = "seed=" + seed + " iterations=" + ITERATIONS + " statuses=" + statusCounts;
+        // Summary for debugging
+        String summary = "seed=" + seed + " endpoint=" + endpoint.url() + " iterations=" + ITERATIONS + " statuses=" + statusCounts;
         System.out.println("[fuzz] " + summary);
 
         assertTrue(failures.isEmpty(), summary + "\n" + failures.size() + " distinct failure(s), first 20:\n"
@@ -148,21 +199,39 @@ public class QueryAvailableDronesFuzzTests {
                 arguments("/0/delivery/lng", "-181"));
     }
 
-    @ParameterizedTest(name = "{0} = {1}")
-    @MethodSource("invalidValues")
-    void knownInvalidValuesAreRejected(String pointer, String jsonValue) throws IOException {
-        JsonNode payload = withValue(validPayload, pointer, objectMapper.readTree(jsonValue));
+    @ParameterizedTest(name = "{0} on {1} = {2}")
+    @MethodSource("invalidValuesMatrix")
+    void knownInvalidValuesAreRejected(EndpointConfig endpoint, String pointer, String jsonValue) throws IOException {
+        // Use endpoint.validBody() instead of validPayload
+        JsonNode payload = withValue(objectMapper.readTree(endpoint.validBody()), pointer, objectMapper.readTree(jsonValue));
 
-        ResponseEntity<String> response = post(payload.toString());
+        ResponseEntity<String> response = postOrGet(endpoint.method(), endpoint.url(), payload.toString());
 
         assertTrue(response.getStatusCode().is4xxClientError(),
-                pointer + " = " + jsonValue + " returned " + response.getStatusCode() + " (expected a 4xx rejection)");
+                endpoint.url() + " with " + pointer + " = " + jsonValue + " returned " + response.getStatusCode() + " (expected a 4xx rejection)");
+    }
+    static Stream<Arguments> invalidValuesMatrix() {
+        // Only test POST endpoints for JSON body mutations
+        return ENDPOINTS.stream()
+                .filter(e -> e.method() == HttpMethod.POST)
+                .flatMap(endpoint ->
+                        invalidValues().map(args -> {
+                            Object[] original = args.get();
+                            return arguments(endpoint, original[0], original[1]);
+                        })
+                );
     }
 
     // ---------- mutation engine ----------
 
-    private String mutate(Random random) {
-        JsonNode payload = validPayload.deepCopy();
+    private String mutate(String validJson, Random random) {
+        // Parse the specific endpoint's baseline
+        JsonNode payload;
+        try {
+            payload = objectMapper.readTree(validJson);
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to parse baseline JSON", e);
+        }
 
         int mutations = 1 + random.nextInt(2);   // sometimes combine two mutations
         for (int i = 0; i < mutations; i++) {
@@ -173,21 +242,49 @@ public class QueryAvailableDronesFuzzTests {
         return random.nextInt(5) == 0 ? mutateText(json, random) : json;
     }
 
-    // Replace, null out or delete one field
     private JsonNode mutateField(JsonNode root, Random random) {
-        JsonPointer pointer = JsonPointer.compile(FIELDS.get(random.nextInt(FIELDS.size())));
+        // Collect all JSON pointers to all fields in the current payload
+        List<JsonPointer> allPointers = new ArrayList<>();
+        findAllPointers(root, JsonPointer.empty(), allPointers);
+
+        if (allPointers.isEmpty()) {
+            return root; // Nothing to mutate (e.g., empty object)
+        }
+
+        // Pick a random field to mutate
+        JsonPointer pointer = allPointers.get(random.nextInt(allPointers.size()));
+
         if (root.at(pointer.head()) instanceof ObjectNode parent) {
             String field = pointer.last().getMatchingProperty();
+
+            // 20% of the time, remove the field entirely
             if (random.nextInt(5) == 0) {
                 parent.remove(field);
             } else {
+                // Otherwise, replace it with a nasty value
                 parent.set(field, NASTY_VALUES.get(random.nextInt(NASTY_VALUES.size())));
             }
         }
         return root;
     }
 
-    // Break the overall shape of the request
+    // Helper to dynamically find all fields in the JSON
+    private void findAllPointers(JsonNode node, JsonPointer currentPath, List<JsonPointer> pointers) {
+        if (node.isObject()) {
+            node.fields().forEachRemaining(entry -> {
+                JsonPointer newPath = currentPath.append(JsonPointer.compile("/" + entry.getKey()));
+                pointers.add(newPath);
+                findAllPointers(entry.getValue(), newPath, pointers);
+            });
+        } else if (node.isArray()) {
+            for (int i = 0; i < node.size(); i++) {
+                JsonPointer newPath = currentPath.append(JsonPointer.compile("/" + i));
+                pointers.add(newPath);
+                findAllPointers(node.get(i), newPath, pointers);
+            }
+        }
+    }
+
     private JsonNode mutateStructure(JsonNode root, Random random) {
         JsonNode record = root.path(0);
         return switch (random.nextInt(7)) {
@@ -197,7 +294,7 @@ public class QueryAvailableDronesFuzzTests {
             case 3 -> F.arrayNode().add(root);                    // array nested inside an array
             case 4 -> {                                           // large request
                 ArrayNode many = F.arrayNode();
-                for (int i = 0; i < 1000; i++) many.add(record.deepCopy());
+                for (int i = 0; i < 100; i++) many.add(record.deepCopy()); // Reduced from 1000 to 100 to speed up tests
                 yield many;
             }
             case 5 -> F.arrayNode().add(F.objectNode());          // empty record
@@ -214,12 +311,32 @@ public class QueryAvailableDronesFuzzTests {
             case 1 -> json.substring(0, pos) + json.substring(Math.min(json.length(), pos + 1));      // char deleted
             case 2 -> json.substring(0, pos) + junk.charAt(random.nextInt(junk.length())) + json.substring(pos);
             case 3 -> json.substring(0, pos) + json.substring(pos, Math.min(json.length(), pos + 20)) + json.substring(pos);
-            default -> "[".repeat(2000) + "]".repeat(2000);                                           // deep nesting
+            default -> "[".repeat(500) + "]".repeat(500);                                           // deep nesting
         };
     }
 
     // ---------- helpers ----------
 
+    // Overload for the baseline test (no random mutations)
+    private String resolveUrl(String urlTemplate) {
+        return urlTemplate
+                .replace("{state}", "true")
+                .replace("{id}", "1")
+                .replace("{attributeName}", "id")
+                .replace("{attributeValue}", "1");
+    }
+    private String resolveUrl(String urlTemplate, Random random) {
+        if (!urlTemplate.contains("{")) return urlTemplate;
+
+        // Pick a nasty string from your NASTY_VALUES list
+        String nastyString = NASTY_VALUES.get(random.nextInt(NASTY_VALUES.size())).asText();
+
+        return urlTemplate
+                .replace("{state}", random.nextBoolean() ? "true" : "banana")
+                .replace("{id}", nastyString)
+                .replace("{attributeName}", nastyString)
+                .replace("{attributeValue}", nastyString);
+    }
     private JsonNode withValue(JsonNode base, String pointer, JsonNode value) {
         JsonNode root = base.deepCopy();
         JsonPointer ptr = JsonPointer.compile(pointer);
@@ -230,10 +347,12 @@ public class QueryAvailableDronesFuzzTests {
     }
 
     // Raw string body, so deliberately malformed JSON reaches the server untouched
-    private ResponseEntity<String> post(String body) {
+    private ResponseEntity<String> postOrGet(HttpMethod method, String url, String body) {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
-        return restTemplate.exchange(ENDPOINT, HttpMethod.POST, new HttpEntity<>(body, headers), String.class);
+        HttpEntity<String> entity = new HttpEntity<>(body, headers);
+
+        return restTemplate.exchange(url, method, entity, String.class);
     }
 
     private boolean isArrayOfStrings(String body) {

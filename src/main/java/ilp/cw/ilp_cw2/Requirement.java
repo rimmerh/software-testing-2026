@@ -1,5 +1,6 @@
 package ilp.cw.ilp_cw2;
 
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.PositiveOrZero;
 
 import java.util.ArrayList;
@@ -8,9 +9,9 @@ import java.util.List;
 public class Requirement {
     private Boolean cooling;
     private Boolean heating;
-    @PositiveOrZero
+    @Min(0)
     private double capacity;
-    @PositiveOrZero
+    @Min(0)
     private double maxCost;
 
     public Requirement() {
