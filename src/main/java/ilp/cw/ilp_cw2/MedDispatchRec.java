@@ -18,9 +18,9 @@ public class MedDispatchRec {
         this.id = medDispatchRecDTO.getId();
         this.date = medDispatchRecDTO.getDate();
         this.time = medDispatchRecDTO.getTime();
-        this.queries = medDispatchRecDTO.getRequirements().accessQueries();
-        this.capacity = medDispatchRecDTO.getRequirements().getCapacity();
-        this.maxCost = medDispatchRecDTO.getRequirements().getMaxCost();
+        this.queries = medDispatchRecDTO.accessQueries();
+        this.capacity = medDispatchRecDTO.getCapacity();
+        this.maxCost = medDispatchRecDTO.getMaxCost();
 
         this.deliveryPosition = new Position(medDispatchRecDTO.getDestination().getLng(), medDispatchRecDTO.getDestination().getLat());
     }

@@ -1,36 +1,43 @@
 package ilp.cw.ilp_cw2;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.Min;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class Requirement {
+    @JsonProperty("cooling")
     private Boolean cooling;
+    @JsonProperty("heating")
     private Boolean heating;
     @Min(0)
-    private double capacity;
+    @JsonProperty("capacity")
+    private Double capacity;
     @Min(0)
-    private double maxCost;
+    @JsonProperty("maxCost")
+    private Double maxCost;
 
     public Requirement() {
     }
     public List<Query> accessQueries()
     {
         List<Query> queryList = new ArrayList<>();
-        if (cooling != null)
-        {
+
+        if (cooling != null) {
             queryList.add(new Query("cooling", "=", cooling.toString()));
         }
 
-        if (heating != null)
-        {
+        if (heating != null) {
             queryList.add(new Query("heating", "=", heating.toString()));
         }
 
-        if (capacity != 0)
-        {
+        if (capacity != null && capacity > 0) {
             queryList.add(new Query("capacity", ">=", String.valueOf(capacity)));
+        }
+
+        if (maxCost != null && maxCost > 0) {
+            queryList.add(new Query("maxCost", "<=", String.valueOf(maxCost)));
         }
 
         return queryList;
@@ -52,7 +59,7 @@ public class Requirement {
         this.heating = heating;
     }
 
-    public double getCapacity() {
+    public Double getCapacity() {
         return capacity;
     }
 
@@ -60,10 +67,10 @@ public class Requirement {
         this.capacity = capacity;
     }
 
-    public double getMaxCost() {
+    public Double getMaxCost() {
         return maxCost;
     }
-    public void setMaxMoves(int maxMoves) {
+    public void setMaxCost (Double maxCost) {
         this.maxCost = maxCost;
     }
 
