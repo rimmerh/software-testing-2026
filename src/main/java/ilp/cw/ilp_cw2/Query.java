@@ -1,12 +1,19 @@
 package ilp.cw.ilp_cw2;
 
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+
 import java.util.List;
 import java.util.function.DoublePredicate;
 import java.util.function.Predicate;
 
 public class Query {
+    @NotNull
     private String attribute;
+    @NotNull
+    @Pattern(regexp = "^(=|<|>|<=|>=)$", message = "Operator must be one of: =, <, >, <=, >=")
     private String operator;
+    @NotNull
     private String value;
     private static final List<String> VALID_ATTRIBUTES = List.of(
             "id",

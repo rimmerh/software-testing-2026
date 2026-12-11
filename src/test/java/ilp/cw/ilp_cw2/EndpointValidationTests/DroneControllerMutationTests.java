@@ -88,7 +88,7 @@ public class DroneControllerMutationTests {
             ObjectMapper mapper = new ObjectMapper();
             JsonNode allMDRs = mapper.readTree(Paths.get(TEST_JSON + "medDispatchRec.json").toFile());
             String mdrPayload = mapper.createArrayNode().add(allMDRs.get(0)).toString();
-            String queryPayload = "[{\"attribute\":\"id\",\"value\":\"1\"}]";
+            String queryPayload = "[{\"attribute\":\"id\",\"operator\":\"=\",\"value\":\"1\"}]";
 
             ENDPOINTS = List.of(
                     new EndpointConfig("/api/v1/queryAvailableDrones", HttpMethod.POST, mdrPayload),
@@ -220,6 +220,7 @@ public class DroneControllerMutationTests {
                     if (endpoint.url().contains("/query")) {
                         return Stream.of(
                                 arguments("/0/attribute", "\"invalid_attribute\""),
+                                arguments("/0/operator", "\"invalid_operator\""),
                                 arguments("/0/value", "\"invalid_value\""),
                                 arguments("/0/attribute", "123") // wrong type
                         ).map(args -> {
