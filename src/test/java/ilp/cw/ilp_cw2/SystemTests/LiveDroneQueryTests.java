@@ -186,9 +186,9 @@ public class LiveDroneQueryTests {
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
     }
 
-    @ParameterizedTest(name = "{0} = {1}")
+    @ParameterizedTest(name = "{0}: {1} = {2}")
     @CsvFileSource (resources = "/droneQuerySingle.csv", numLinesToSkip = 1)
-    void testQueryAsPath(String attributeName, String attributeValue) {
+    void testQueryAsPath(String label, String attributeName, String attributeValue) {
         ResponseEntity<String[]> response = restTemplate.getForEntity(
                 QUERY_AS_PATH, String[].class, attributeName, attributeValue);
         assertEquals(HttpStatus.OK, response.getStatusCode());
