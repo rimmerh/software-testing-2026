@@ -7,7 +7,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class IlpCw2Application {
 
 	public static void main(String[] args) {
-		SpringApplication.run(IlpCw2Application.class, args);
+		// Prevent Spring from running application
+		//SpringApplication.run(IlpCw2Application.class, args);
 	}
 
 }
