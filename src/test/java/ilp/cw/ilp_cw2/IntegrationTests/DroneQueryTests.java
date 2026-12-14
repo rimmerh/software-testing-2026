@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import ilp.cw.ilp_cw2.*;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvFileSource;
 import org.mockito.Mock;
@@ -118,5 +119,10 @@ public class DroneQueryTests {
         assertEquals(expected,
                 droneManager.makeDroneQuery(query).stream().map(Drone::getId).toList(),
                 label + " (drones)");
+    }
+
+    @Test
+    void pipelineCheck(){
+        assert(false);
     }
 }
