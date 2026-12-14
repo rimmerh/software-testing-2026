@@ -77,4 +77,9 @@ public class LiveCalcDeliveryPathAsGeoJsonTests {
         assertIsLineStringFeature(geoJson);
         assertEquals(0, geoJson.get("geometry").get("coordinates").size());
     }
+
+    @Test
+    void pipelineCheck() {
+        assert(false);
+    }
 }
