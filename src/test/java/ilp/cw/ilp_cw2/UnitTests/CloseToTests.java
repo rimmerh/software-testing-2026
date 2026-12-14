@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class CloseToTests {
+    // Hello!
     private static final MathContext mc = new MathContext(10);
     private static final double cos45 = Math.sqrt(2) / 2; // 0.707106....
     private static final List<Position> surroundingPositions = List.of(
